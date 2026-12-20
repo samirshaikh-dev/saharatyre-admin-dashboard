@@ -44,10 +44,10 @@ No payment processing, customer user accounts, maps, delivery zones, or WhatsApp
 | Layer | Choice | Notes |
 | :--- | :--- | :--- |
 | **Framework** | Next.js (App Router, TypeScript) | Single repo for UI + Route Handlers |
-| **Database** | PostgreSQL (Supabase or Neon) | Paired with Drizzle ORM or Prisma |
-| **Image Storage** | Supabase Storage / Cloudflare R2 / S3 | Public bucket URL saved in `imageUrl` |
+| **Database** | PostgreSQL (Neon) | Paired with Drizzle ORM (`@neondatabase/serverless`, `drizzle-orm`, `drizzle-kit`) |
+| **Image Storage** | Cloudinary | Uploaded server-side via `POST /api/upload`; public `secure_url` saved in `imageUrl` |
 | **Validation** | Zod | Strict validation on API inputs |
-| **Auth** | Session cookie (or Auth.js / Supabase Auth) | Protects `/admin` and write endpoints |
+| **Auth** | Env-configured credentials + signed `HttpOnly` session cookie | Single-owner credentials via server `.env` variables; protects `/admin` and write endpoints |
 | **Hosting** | Commercial-compliant Node/container host or Vercel Pro | Note: verify commercial terms before deploying |
 
 ---
@@ -73,9 +73,10 @@ No payment processing, customer user accounts, maps, delivery zones, or WhatsApp
 ## 6. Functional Requirements
 
 ### 6.1 Authentication
-- `GET /login` page for admin sign-in (email + password or single-owner credentials from env/auth provider).
-- All `/admin/*` pages and `POST`/`PATCH`/`DELETE` API routes must verify an authenticated session on the server.
-- Unauthenticated requests to write routes return `401 Unauthorized`.
+- `GET /login` page for single-owner admin sign-in validated against server-side environment variables (e.g., `ADMIN_EMAIL` / `ADMIN_USERNAME` and `ADMIN_PASSWORD`, never prefixed with `NEXT_PUBLIC_`).
+- On valid login, the server issues a signed `HttpOnly` (`SameSite=Lax`, `Secure` in production) session cookie signed with a server-side secret (e.g., `ADMIN_SESSION_SECRET`), plus a logout endpoint/action that clears the cookie.
+- All `/admin/*` pages and `POST`/`PATCH`/`DELETE` API routes must verify the signed session cookie on the server.
+- Unauthenticated requests to `/admin/*` redirect to `/login`; unauthenticated requests to write API routes return `401 Unauthorized`.
 
 ### 6.2 Admin Dashboard (`/admin`)
 - **Tyre List Table:**
@@ -99,7 +100,7 @@ No payment processing, customer user accounts, maps, delivery zones, or WhatsApp
 | `POST` | `/api/tyres` | Admin | Create a new tyre listing (Zod validated) |
 | `PATCH` | `/api/tyres/[id]` | Admin | Update price, stock, image URL, offer, or details |
 | `DELETE` | `/api/tyres/[id]` | Admin | Delete a tyre listing |
-| `POST` | `/api/upload` | Admin | Upload tyre image to object storage and return `{ imageUrl }` |
+| `POST` | `/api/upload` | Admin | Upload tyre image to Cloudinary and return `{ imageUrl }` |
 
 ---
 

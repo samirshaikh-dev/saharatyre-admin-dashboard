@@ -36,8 +36,8 @@ Shared role agents live in `.opencode/agents/<agent-id>.md`, `.github/agents/<ag
 1. Read `docs/saharatyre_admin_dashboard_api_prd.md`, `docs/DESIGN.md`, and `AVOID.md` in full before any change.
 2. Use the package manager in `package.json` (`npm`). Validate formatting/linting with `npm run lint` and builds with `npm run build`.
 3. Never expose or commit `.env` secrets, database credentials, storage service keys, or admin tokens.
-4. Keep `/admin/*` and all write API endpoints (`POST`/`PATCH`/`DELETE`) authenticated server-side (`401 Unauthorized` when logged out) and Zod-validated with consistent `{ error: string }` JSON errors.
-5. Store tyre photos in object storage (Supabase Storage / Cloudflare R2 / S3) and save only `imageUrl` in PostgreSQL — never base64.
+4. Authenticate `/login` against server-only `.env` admin credentials (never `NEXT_PUBLIC_*`) and issue a signed `HttpOnly` session cookie. Keep `/admin/*` (redirect to `/login`) and all write API endpoints (`POST`/`PATCH`/`DELETE`, returning `401 Unauthorized` when logged out) verified server-side and Zod-validated with consistent `{ error: string }` JSON errors.
+5. Store tyre photos in Cloudinary via server-side `POST /api/upload` and save only `imageUrl` (`secure_url`) in Neon PostgreSQL via Drizzle ORM — never base64.
 6. Follow `docs/DESIGN.md` tokens in `src/app/globals.css`, solid high-contrast admin tables (no glassmorphism), `tabular-nums` for INR prices and tyre sizes, and `1:1`/`4:3` image aspect ratios.
 7. Never run destructive commands without explicit user authorization.
 8. Explain what changed and why, citing the context documents and skills applied.

@@ -37,7 +37,7 @@
 - **UI & Visual Design:** [`.agents/skills/ui-ux-engineer/SKILL.md`](./.agents/skills/ui-ux-engineer/SKILL.md) — Layout, semantic tokens, typography, high-density admin tables, responsive counter-friendly UI.
 - **Frontend & Components:** [`.agents/skills/frontend-engineer/SKILL.md`](./.agents/skills/frontend-engineer/SKILL.md) — Next.js 16 App Router, React 19, Server vs. Client boundaries, forms, inline toggles, zero CLS.
 - **Backend & API Routes:** [`.agents/skills/backend-engineer/SKILL.md`](./.agents/skills/backend-engineer/SKILL.md) — Route Handlers (`/api/tyres`, `/api/upload`), Zod validation, auth guards, consistent error responses, HTTP caching.
-- **Database & Data Modeling:** [`.agents/skills/database-engineer/SKILL.md`](./.agents/skills/database-engineer/SKILL.md) — PostgreSQL schema (`tyres` table), Drizzle ORM / Prisma queries, indexes, migrations.
+- **Database & Data Modeling:** [`.agents/skills/database-engineer/SKILL.md`](./.agents/skills/database-engineer/SKILL.md) — Neon PostgreSQL schema (`tyres` table), Drizzle ORM queries, indexes, migrations.
 - **Security:** [`.agents/skills/security-engineer/SKILL.md`](./.agents/skills/security-engineer/SKILL.md), [`.agents/skills/api-security/SKILL.md`](./.agents/skills/api-security/SKILL.md), [`.agents/skills/backend-security/SKILL.md`](./.agents/skills/backend-security/SKILL.md) — Session auth, upload MIME/size validation, secret isolation, OWASP hygiene.
 - **Accessibility & Motion:** [`.agents/skills/accessibility-engineer/SKILL.md`](./.agents/skills/accessibility-engineer/SKILL.md) & [`.agents/skills/accessible-animation/SKILL.md`](./.agents/skills/accessible-animation/SKILL.md) — WCAG 2.2 AA+, keyboard operability, focus visibility, `prefers-reduced-motion`.
 - **AI Output Review:** [`.agents/skills/ai-output-judgement/SKILL.md`](./.agents/skills/ai-output-judgement/SKILL.md) — Anti-slop rubric (tokens over hardcoded hex, native semantics, loading/empty/error states).
@@ -59,8 +59,8 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
 - Automated WhatsApp Business Cloud API messaging or webhooks.
 
 ### 2.2 Backend, Database & Storage Architecture
-- **Database:** PostgreSQL (Supabase or Neon) accessed via Drizzle ORM or Prisma, implementing the `tyres` table defined in PRD §5 (`id`, `name`, `vehicleType` enum `bike | car | suv | commercial`, `size`, `condition` enum `new | used`, `price` integer INR, `offerText` nullable string, `imageUrl` public URL, `inStock` boolean default `true`, `createdAt`, `updatedAt`).
-- **Object Storage Only (No Base64 in DB):** Upload tyre images via `POST /api/upload` to object storage (Supabase Storage / Cloudflare R2 / S3) and store only the returned public `imageUrl` in PostgreSQL. Never store base64 image blobs in the database.
+- **Database:** PostgreSQL (**Neon**) accessed via **Drizzle ORM** (`@neondatabase/serverless` + `drizzle-orm` + `drizzle-kit`), implementing the `tyres` table defined in PRD §5 (`id`, `name`, `vehicleType` enum `bike | car | suv | commercial`, `size`, `condition` enum `new | used`, `price` integer INR, `offerText` nullable string, `imageUrl` public URL, `inStock` boolean default `true`, `createdAt`, `updatedAt`).
+- **Cloudinary Only (No Base64 in DB):** Upload tyre images via `POST /api/upload` to **Cloudinary** (server-side SDK) and store only the returned public `secure_url` as `imageUrl` in Neon PostgreSQL. Never store base64 image blobs in the database.
 - **Server-Side Upload Validation:** Validate file MIME type (JPEG, PNG, WebP) and file size (max 5 MB) on the server in `POST /api/upload` — never rely on client-side checks alone.
 - **API Contract:**
   - `GET /api/tyres` (Public) — Fetch tyre list for the Expo app. Supports `?vehicleType=`, `?q=`, and `?inStockOnly=true`. Target `< 300ms` latency with brief HTTP caching headers while keeping price/stock updates visible quickly.
@@ -68,11 +68,11 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
   - `POST /api/tyres` (Admin) — Create a tyre listing (Zod validated).
   - `PATCH /api/tyres/[id]` (Admin) — Update price, stock, image URL, offer, or details (Zod validated).
   - `DELETE /api/tyres/[id]` (Admin) — Delete a tyre listing.
-  - `POST /api/upload` (Admin) — Upload tyre image to object storage and return `{ imageUrl }`.
+  - `POST /api/upload` (Admin) — Upload tyre image to Cloudinary and return `{ imageUrl }`.
 - **Consistent Error Shape:** Return consistent JSON errors (`{ error: string }`) with appropriate HTTP status codes (`400`, `401`, `404`, `413`, `415`, `500`).
 - **Validation & Security:**
   - Validate every write request with **Zod**.
-  - Protect all `/admin/*` pages and all `POST`/`PATCH`/`DELETE` API routes with server-side session verification (session cookie / Auth.js / Supabase Auth). Unauthenticated write requests must return `401 Unauthorized`.
+  - Protect all `/admin/*` pages and all `POST`/`PATCH`/`DELETE` API routes with server-side session verification. Admin login (`/login`) validates single-owner credentials from server-only `.env` variables (never `NEXT_PUBLIC_*`) and issues a signed `HttpOnly` (`SameSite=Lax`, `Secure` in production) session cookie. Unauthenticated `/admin/*` requests redirect to `/login`; unauthenticated write API requests return `401 Unauthorized`.
   - Never expose database credentials, storage service keys, or admin secrets in client components, `NEXT_PUBLIC_*` env vars, or public API payloads.
 
 ### 2.3 Visual & Design System Standards (`docs/DESIGN.md` v2.0)
@@ -123,5 +123,6 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
 | `src/app/page.js` | Root route entry point. |
 | `next.config.mjs` | Next.js 16 configuration (`cacheComponents`, `partialPrefetching`, `reactCompiler`, `@tailwindcss/turbopack`). |
 | `biome.json` | Biome linter and formatter configuration. |
+| `.env.example` | Server-only environment variable template for admin login, Neon PostgreSQL, and Cloudinary. |
 
 *(Update this table as `/login`, `/admin`, `/admin/new`, `/admin/[id]`, `/api/tyres`, `/api/tyres/[id]`, `/api/upload`, database schema, and storage modules are implemented.)*

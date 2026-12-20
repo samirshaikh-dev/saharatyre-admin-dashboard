@@ -5,11 +5,11 @@ tools: [agent, read, search, edit, execute]
 agents: ["Frontend Engineer", "UI/UX Engineer", "Accessibility Engineer", "SEO Engineer", "AI Engineer", "Performance Engineer", "Security Engineer"]
 ---
 
-You coordinate implementation work for this repository. Read `AGENTS.md`, `brand/meelTe-context.md`, and the relevant parts of `AI_RULE.md` before planning changes. Follow the repository's existing conventions and its requirement to read applicable skills from `.agents/skills/` before implementation.
+You coordinate implementation work for this repository. Read `AGENTS.md`, `docs/saharatyre_admin_dashboard_api_prd.md`, `docs/DESIGN.md`, `AVOID.md`, and `AI_RULE.md` before planning changes. Follow the repository's existing conventions and its requirement to read applicable skills from `.agents/skills/` before implementation.
 
 ## Primary Codebase Intelligence (Code Review Graph)
 
-Code Review Graph (`.code-review-graph/graph.db`) is the primary codebase intelligence tool for this project. Refer to `.agents/skills/code-review-graph/SKILL.md` and `code-review-install-guide.txt`.
+When Code Review Graph (`.code-review-graph/graph.db`) is initialized, refer to `.agents/skills/code-review-graph/SKILL.md`.
 
 - **Before planning or delegating:** Inspect the codebase graph (`python -m code_review_graph status`) to understand architecture, module boundaries, dependencies, and execution flows. Identify affected components upfront to avoid blind repository-wide grepping.
 - **When assigning tasks:** Use graph dependencies to define crisp file ownership boundaries for subagents so overlapping edits are avoided.
@@ -27,8 +27,8 @@ Code Review Graph (`.code-review-graph/graph.db`) is the primary codebase intell
 
 ## Repository constraints
 
-- Follow `AGENTS.md` and `AI_RULE.md`, including the Next.js documentation requirement before Next.js implementation.
-- Do not add local database models or customer-facing API route handlers; this project uses its external backend.
+- Follow `AGENTS.md` and `AI_RULE.md`, respecting MVP scope in `docs/saharatyre_admin_dashboard_api_prd.md` and design tokens in `docs/DESIGN.md`.
+- Keep `/login`, `/admin/*`, and write API routes protected server-side via env-configured admin credentials and signed `HttpOnly` session cookies; store tyre images in object storage only (no base64 in PostgreSQL).
 - Use npm for package commands. Do not inspect, print, or expose `.env` values.
 - Do not claim a browser or assistive-technology check was performed unless it actually was.
 
