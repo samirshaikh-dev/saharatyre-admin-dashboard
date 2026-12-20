@@ -118,10 +118,32 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
 | `AGENTS.md`, `gemini.md`, `CLAUDE.md`, `AI_RULE.md` | AI engineering directives and operating rules for this repository. |
 | `.agents/skills/` | Discipline skills read before implementation. |
 | `.agents/agents/`, `.opencode/agents/`, `.github/agents/` | Synchronized role agent definitions. |
-| `src/app/layout.js` | Root App Router layout. |
-| `src/app/globals.css` | Tailwind CSS v4 entry point and mirrored `docs/DESIGN.md` CSS custom properties. |
-| `src/app/page.js` | Root route entry point. |
-| `next.config.mjs` | Next.js 16 configuration (`cacheComponents`, `partialPrefetching`, `reactCompiler`, `@tailwindcss/turbopack`). |
+| `src/app/layout.js` | Root App Router layout with SaharaTyre Admin metadata and `noindex` robots directive. |
+| `src/app/globals.css` | Tailwind CSS v4 entry point and mirrored `docs/DESIGN.md` v2.0 Light & Dark CSS custom properties. |
+| `src/app/page.js` | Root entry route — redirects to `/admin`. |
+| `src/app/login/page.jsx` | Admin sign-in route (env-based single-owner login). |
+| `src/app/admin/layout.jsx` | Protected `/admin` dashboard shell layout. |
+| `src/app/admin/page.jsx` | Tyre inventory table, search, filter chips, and inline stock toggle. |
+| `src/app/admin/new/page.jsx` | Add new tyre listing form route. |
+| `src/app/admin/[id]/page.jsx` | Edit existing tyre listing form route. |
+| `src/app/api/auth/login/route.js` | `POST /api/auth/login` — verifies env admin credentials and sets signed `HttpOnly` cookie. |
+| `src/app/api/auth/logout/route.js` | `POST /api/auth/logout` — clears admin session cookie. |
+| `src/app/api/tyres/route.js` | `GET /api/tyres` (public Expo API) & `POST /api/tyres` (admin create). |
+| `src/app/api/tyres/[id]/route.js` | `GET /api/tyres/[id]` (public) & `PATCH`/`DELETE /api/tyres/[id]` (admin). |
+| `src/app/api/upload/route.js` | `POST /api/upload` (admin) — validates and uploads tyre images to Cloudinary. |
+| `src/components/ui/` | Reusable design-system primitives (buttons, inputs, status pills, modals). |
+| `src/components/layout/` | Admin shell, header, and layout containers. |
+| `src/components/tyres/` | Domain components (tyre table, form, inline stock toggle, Cloudinary uploader, delete modal). |
+| `src/db/schema.js` | Drizzle ORM PostgreSQL schema for `tyres` (`vehicle_type`, `tyre_condition`, indexes). |
+| `src/db/index.js` | Server-only Neon + Drizzle database client (`getDb()`). |
+| `src/lib/auth/session.js` | Server-only env-credential verification and signed `HttpOnly` cookie helpers. |
+| `src/lib/cloudinary/client.js` | Server-only Cloudinary v2 SDK client configuration (`getCloudinary()`). |
+| `src/lib/api/response.js` | Consistent JSON response helpers (`jsonOk`, `jsonCreated`, `jsonError`). |
+| `src/lib/constants/tyres.js` | Shared vehicle types, conditions, and upload limits (5 MB, JPEG/PNG/WebP). |
+| `src/lib/utils/format.js` | INR currency formatting (`formatInr`) and class name helper (`cn`). |
+| `src/validations/tyre.js` | Zod schemas for tyre create/update payloads and `GET /api/tyres` query filters. |
+| `drizzle.config.mjs` | Drizzle Kit configuration pointing to `src/db/schema.js` and Neon `DATABASE_URL`. |
+| `next.config.mjs` | Next.js 16 configuration (`cacheComponents`, `partialPrefetching`, `reactCompiler`, Cloudinary remote image pattern). |
 | `biome.json` | Biome linter and formatter configuration. |
 | `.env.example` | Server-only environment variable template for admin login, Neon PostgreSQL, and Cloudinary. |
 
