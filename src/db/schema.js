@@ -11,12 +11,18 @@ import {
 
 export const vehicleTypeEnum = pgEnum("vehicle_type", [
   "bike",
+  "scooty",
   "car",
   "suv",
+  "truck",
   "commercial",
 ]);
 
-export const tyreConditionEnum = pgEnum("tyre_condition", ["new", "used"]);
+export const tyreConditionEnum = pgEnum("tyre_condition", [
+  "new",
+  "used",
+  "remold",
+]);
 
 export const tyres = pgTable(
   "tyres",

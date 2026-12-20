@@ -20,7 +20,7 @@ const OTHER_SUBCATEGORY_OPTIONS = [
 const CONDITION_OPTIONS = [
   { value: "new", label: "New" },
   { value: "used", label: "Used" },
-  { value: "remould", label: "Remould" },
+  { value: "remold", label: "Remold" },
 ];
 
 const HUB_OPTIONS = [
