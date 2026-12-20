@@ -122,24 +122,29 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
 | `src/app/globals.css` | Tailwind CSS v4 entry point and mirrored `docs/DESIGN.md` v2.0 Light & Dark CSS custom properties. |
 | `src/app/page.js` | Root entry route — redirects to `/admin`. |
 | `src/app/login/page.jsx` | Admin sign-in route (env-based single-owner login). |
-| `src/app/admin/layout.jsx` | Protected `/admin` dashboard shell layout. |
-| `src/app/admin/page.jsx` | Tyre inventory table, search, filter chips, and inline stock toggle. |
-| `src/app/admin/new/page.jsx` | Add new tyre listing form route. |
-| `src/app/admin/[id]/page.jsx` | Edit existing tyre listing form route. |
+| `src/app/admin/layout.jsx` | Light-mode `/admin` dashboard shell with collapsible `AdminSidebar`. |
+| `src/app/admin/page.jsx` | Redirects `/admin` to `/admin/tyres/bike`. |
+| `src/app/admin/tyres/[category]/page.jsx` | Dedicated tyre category views (`bike`, `scooty`, `other`). |
+| `src/app/admin/hubs/page.jsx` | Hubs & Pricing quick reference (Hub 1: Char Rasta, Phase 1 GIDC; Hub 2: J-Type Road). |
+| `src/app/admin/new/page.jsx` | Add new tyre listing route scaffold. |
+| `src/app/admin/[id]/page.jsx` | Edit existing tyre listing route scaffold. |
 | `src/app/api/auth/login/route.js` | `POST /api/auth/login` — verifies env admin credentials and sets signed `HttpOnly` cookie. |
 | `src/app/api/auth/logout/route.js` | `POST /api/auth/logout` — clears admin session cookie. |
 | `src/app/api/tyres/route.js` | `GET /api/tyres` (public Expo API) & `POST /api/tyres` (admin create). |
 | `src/app/api/tyres/[id]/route.js` | `GET /api/tyres/[id]` (public) & `PATCH`/`DELETE /api/tyres/[id]` (admin). |
 | `src/app/api/upload/route.js` | `POST /api/upload` (admin) — validates and uploads tyre images to Cloudinary. |
-| `src/components/ui/` | Reusable design-system primitives (buttons, inputs, status pills, modals). |
-| `src/components/layout/` | Admin shell, header, and layout containers. |
-| `src/components/tyres/` | Domain components (tyre table, form, inline stock toggle, Cloudinary uploader, delete modal). |
+| `src/components/ui/` | Reusable design-system primitives. |
+| `src/components/layout/admin-sidebar.jsx` | Collapsible light-mode left sidebar (`MENU`, `<<`, active pill underline, mobile drawer). |
+| `src/components/tyres/tyre-category-view.jsx` | Minimal bordered `Title \| Slug \| Status \| Actions` table, `+` header action, Other Tyres sub-filters, and empty state. |
+| `src/components/tyres/tyre-form-modal.jsx` | Create/Edit tyre modal with auto-slug, SaharaTyre fields, and `1:1` image preview. |
+| `src/components/tyres/delete-tyre-modal.jsx` | Accessible delete confirmation modal. |
+| `src/components/tyres/tyre-status-badge.jsx` | Colored dot status pill (`Published`, `Quote Only`, `Draft`, `Out of Stock`). |
 | `src/db/schema.js` | Drizzle ORM PostgreSQL schema for `tyres` (`vehicle_type`, `tyre_condition`, indexes). |
 | `src/db/index.js` | Server-only Neon + Drizzle database client (`getDb()`). |
 | `src/lib/auth/session.js` | Server-only env-credential verification and signed `HttpOnly` cookie helpers. |
 | `src/lib/cloudinary/client.js` | Server-only Cloudinary v2 SDK client configuration (`getCloudinary()`). |
 | `src/lib/api/response.js` | Consistent JSON response helpers (`jsonOk`, `jsonCreated`, `jsonError`). |
-| `src/lib/constants/tyres.js` | Shared vehicle types, conditions, and upload limits (5 MB, JPEG/PNG/WebP). |
+| `src/lib/constants/tyres.js` | Shared tyre categories, sub-filters, Vapi hubs, `generateTyreSlug()`, vehicle types, conditions, and upload limits. |
 | `src/lib/utils/format.js` | INR currency formatting (`formatInr`) and class name helper (`cn`). |
 | `src/validations/tyre.js` | Zod schemas for tyre create/update payloads and `GET /api/tyres` query filters. |
 | `drizzle.config.mjs` | Drizzle Kit configuration pointing to `src/db/schema.js` and Neon `DATABASE_URL`. |

@@ -2,15 +2,18 @@
 
 /* ============================================================================
  * Sahara Tyre Design System (docs/DESIGN.md v2.0 — "Tactile Clarity")
- * Light Mode (Warm Alabaster & Daylight Ink) + Dark Mode (Warm Obsidian)
+ * Light Mode (Warm Alabaster & Daylight Ink)
  * ============================================================================ */
 
 :root {
   --background: #faf7f2;
   --background-subtle: #f1eae0;
   --surface: #fffdf9;
+  --surface-elevated: #f5efe6;
   --surface-scrim: rgba(255, 253, 249, 0.92);
   --border: rgba(42, 33, 27, 0.12);
+  --border-subtle: rgba(42, 33, 27, 0.08);
+  --border-strong: rgba(42, 33, 27, 0.24);
   --text: #1c1714;
   --text-muted: #5e534b;
   --primary: #c86d3b;
@@ -26,35 +29,15 @@
   --out-of-stock: #8c8279;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #12100e;
-    --background-subtle: #1a1714;
-    --surface: #211d19;
-    --surface-scrim: rgba(26, 23, 20, 0.92);
-    --border: rgba(255, 245, 235, 0.12);
-    --text: #f5efe8;
-    --text-muted: #b0a49a;
-    --primary: #e08652;
-    --primary-pressed: #cc7442;
-    --on-primary: #1a1410;
-    --accent-soft: rgba(224, 134, 82, 0.18);
-    --whatsapp: #25a35a;
-    --whatsapp-pressed: #1d8549;
-    --on-whatsapp: #ffffff;
-    --success: #4ca97a;
-    --warning: #e0a44b;
-    --danger: #e56b6b;
-    --out-of-stock: #7a7068;
-  }
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-background-subtle: var(--background-subtle);
   --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-surface-scrim: var(--surface-scrim);
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-primary: var(--primary);
@@ -69,9 +52,13 @@
   --color-danger: var(--danger);
   --color-out-of-stock: var(--out-of-stock);
 
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
@@ -83,4 +70,14 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
 }
