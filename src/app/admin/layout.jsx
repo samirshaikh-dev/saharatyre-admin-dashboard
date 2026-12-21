@@ -8,7 +8,7 @@ function SidebarFallback() {
   return (
     <aside
       aria-hidden="true"
-      className="hidden w-[228px] shrink-0 border-r border-border bg-background-subtle md:block"
+      className="hidden w-[232px] shrink-0 border-r border-border bg-background-subtle md:sticky md:top-0 md:block md:h-screen"
     >
       <div className="h-14 border-b border-border" />
     </aside>

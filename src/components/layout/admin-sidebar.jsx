@@ -235,9 +235,7 @@ export function AdminSidebar() {
                 )}
               </div>
 
-              {!isCollapsed && (
-                <span className="truncate">{item.label}</span>
-              )}
+              {!isCollapsed && <span className="truncate">{item.label}</span>}
 
               {!isCollapsed && isCatalog && (
                 <span
@@ -351,7 +349,7 @@ export function AdminSidebar() {
       {/* Desktop collapsible sidebar */}
       <aside
         className={cn(
-          "hidden shrink-0 flex-col border-r border-border bg-background-subtle transition-[width] duration-200 md:flex",
+          "hidden shrink-0 flex-col border-r border-border bg-background-subtle transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-screen",
           collapsed ? "w-[68px]" : "w-[232px]",
         )}
       >
