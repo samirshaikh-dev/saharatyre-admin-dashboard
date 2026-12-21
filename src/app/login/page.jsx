@@ -11,9 +11,6 @@ export default function LoginPage() {
         <h1 className="text-xl font-bold tracking-tight text-text">
           SaharaTyre Admin
         </h1>
-        <p className="mt-1 text-xs text-text-muted">
-          Sign in with your Vapi shop admin credentials.
-        </p>
         <LoginForm />
       </section>
     </main>
