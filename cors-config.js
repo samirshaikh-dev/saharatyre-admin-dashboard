@@ -15,7 +15,8 @@
  * e.g. CORS_ALLOWED_ORIGINS="https://admin.saharatyre.example,https://saharatyre.example"
  */
 
-import { getEnv, normalizeEnvValue } from "./src/lib/env.js";
+import { CONFIG } from "./src/config/config.js";
+import { normalizeEnvValue } from "./src/lib/env.js";
 
 const DEFAULT_ALLOWED_ORIGINS = [
   "http://localhost:3000",
@@ -55,7 +56,7 @@ function normalizeOrigin(origin) {
 }
 
 export function getAllowedOrigins() {
-  const configured = parseAllowedOrigins(getEnv("CORS_ALLOWED_ORIGINS"));
+  const configured = parseAllowedOrigins(CONFIG.CORS_ALLOWED_ORIGINS);
   const origins = configured.length > 0 ? configured : DEFAULT_ALLOWED_ORIGINS;
   return [...new Set(origins.map(normalizeOrigin).filter(Boolean))];
 }

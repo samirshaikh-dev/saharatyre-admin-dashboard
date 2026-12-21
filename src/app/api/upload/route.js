@@ -1,3 +1,4 @@
+import { CONFIG } from "@/config/config";
 import { jsonCreated, jsonError } from "@/lib/api/response";
 import { requireAdminSession } from "@/lib/auth/session";
 import { buildOptimizedImageUrl, getCloudinary } from "@/lib/cloudinary/client";
@@ -5,7 +6,6 @@ import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_SIZE_BYTES,
 } from "@/lib/constants/tyres";
-import { getEnv } from "@/lib/env";
 
 /**
  * Inspects file magic bytes to verify the actual image format rather than
@@ -78,7 +78,7 @@ export async function POST(request) {
 
   try {
     const cloudinary = getCloudinary();
-    const folder = getEnv("CLOUDINARY_UPLOAD_FOLDER", "saharatyre/tyres");
+    const folder = CONFIG.CLOUDINARY_UPLOAD_FOLDER;
 
     const uploadResult = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(

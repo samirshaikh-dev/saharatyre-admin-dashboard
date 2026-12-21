@@ -1,10 +1,10 @@
+import { CONFIG } from "@/config/config";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 import { jsonError, jsonOk } from "@/lib/api/response";
 import {
   ALLOWED_VOICE_MIME_TYPES,
   MAX_VOICE_SIZE_BYTES,
 } from "@/lib/constants/tyres";
-import { getEnv } from "@/lib/env";
 import { normalizeVoiceTranscript } from "@/lib/search/voice-normalize";
 
 const ALLOWED_LOCALES = new Set(["gu-IN", "hi-IN", "en-IN", "auto"]);
@@ -62,7 +62,7 @@ export async function POST(request) {
     );
   }
 
-  const sttApiKey = getEnv("OPENAI_API_KEY");
+  const sttApiKey = CONFIG.OPENAI_API_KEY;
   if (!sttApiKey) {
     return jsonError(
       "Voice search transcription service is not configured on the server.",
@@ -74,7 +74,7 @@ export async function POST(request) {
   try {
     const upstreamForm = new FormData();
     upstreamForm.append("file", audio, audio.name || "voice.m4a");
-    upstreamForm.append("model", getEnv("VOICE_STT_MODEL", "whisper-1"));
+    upstreamForm.append("model", CONFIG.VOICE_STT_MODEL);
     if (localeHint !== "auto") {
       upstreamForm.append("language", localeHint.split("-")[0]);
     }

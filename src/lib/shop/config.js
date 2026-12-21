@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
+import { CONFIG } from "@/config/config";
 import { getDb } from "@/db";
 import { shopConfig } from "@/db/schema";
-import { getEnv } from "@/lib/env";
 
 export const SHOP_CONFIG_SINGLETON_ID = "vapi-main";
 
@@ -74,7 +74,7 @@ export function serializeShopConfig(row) {
 }
 
 export async function getShopConfigRow() {
-  if (!getEnv("DATABASE_URL")) {
+  if (!CONFIG.DATABASE_URL) {
     return DEFAULT_SHOP_CONFIG_ROW;
   }
 

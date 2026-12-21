@@ -1,11 +1,11 @@
 import { v2 as cloudinary } from "cloudinary";
-import { getEnv } from "@/lib/env";
+import { CONFIG } from "@/config/config";
 
 let isConfigured = false;
 
 export function getCloudinary() {
   if (!isConfigured) {
-    const cloudinaryUrl = getEnv("CLOUDINARY_URL");
+    const cloudinaryUrl = CONFIG.CLOUDINARY_URL;
     if (!cloudinaryUrl) {
       throw new Error(
         "CLOUDINARY_URL environment variable is not configured on the server.",

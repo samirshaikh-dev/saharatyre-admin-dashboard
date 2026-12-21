@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
-import { getEnv } from "@/lib/env";
+import { CONFIG } from "@/config/config";
 import * as schema from "./schema";
 
 let dbInstance = null;
@@ -10,7 +10,7 @@ export function getDb() {
     return dbInstance;
   }
 
-  const databaseUrl = getEnv("DATABASE_URL");
+  const databaseUrl = CONFIG.DATABASE_URL;
   if (!databaseUrl) {
     throw new Error("DATABASE_URL environment variable is not configured.");
   }
