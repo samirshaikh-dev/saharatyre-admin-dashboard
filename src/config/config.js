@@ -9,6 +9,7 @@ import { getEnv } from "../lib/env.js";
  */
 export const CONFIG = {
   NODE_ENV: getEnv("NODE_ENV", "development"),
+  SITE_URL: getEnv("SITE_URL", "http://localhost:3000"),
   ADMIN_EMAIL: getEnv("ADMIN_EMAIL"),
   ADMIN_PASSWORD: getEnv("ADMIN_PASSWORD"),
   ADMIN_SESSION_SECRET: getEnv("ADMIN_SESSION_SECRET"),

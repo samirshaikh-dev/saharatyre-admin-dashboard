@@ -1,0 +1,45 @@
+# SaharaTyre — Complete Business & Catalog API Reference
+
+## Overview
+
+SaharaTyre is a local tyre shop located in Phase 1, GIDC, Vapi, Gujarat, serving riders, car owners, SUVs, auto-rickshaws, and commercial vehicle operators across Vapi (Chala, GIDC, Gunjan, and NH-48).
+
+This service hosts:
+1. A secure internal `/admin` dashboard for shop staff to manage tyre listings, prices, offers, stock status, and photos.
+2. Fast, read-only public JSON API endpoints consumed by the SaharaTyre mobile app.
+
+## Business Details (NAP)
+
+- **Name:** SaharaTyre
+- **Address:** Shop No 07, Amidhara Complex, Sahara Tyre, Char Rasta, near CNG Pump, Phase 1, GIDC, Vapi, Gujarat 396195, India
+- **Phone & WhatsApp:** +91 83209 27182
+- **Google Maps:** https://share.google/5EZf1xR2nxaHTDKNr
+- **Google Reviews:** https://g.page/r/CesxP4aUFF1iEBM/review
+- **Opening Hours (Asia/Kolkata, IST):**
+  - Monday – Saturday: 7:30 AM – 9:00 PM
+  - Sunday: 7:30 AM – 6:00 PM
+
+## Vehicle Categories Supported
+
+- Bike (`bike`)
+- Scooty (`scooty`)
+- Auto / 3-Wheeler (`auto`)
+- Car (`car`)
+- SUV / Pickup (`suv`)
+- Commercial / Truck (`commercial`)
+
+## Fitting & Inquiry Policy
+
+- **No online payment required:** Customers browse the catalog, add tyres to their inquiry bag, and send their inquiry directly via WhatsApp (`wa.me`). Payment is completed at the Vapi shop or on delivery.
+- **Fitting Perks:** Default fitting fee is ₹100; free fitting at the Vapi shop applies when purchasing 2 or more tyres (configurable via `/api/shop/config`).
+
+## Public Read-Only API Endpoints
+
+- `GET /api/tyres` — Returns tyre listings with optional filters: `vehicleType`, `q` (name/size search), and `inStockOnly=true`.
+- `GET /api/tyres/{id}` — Returns full details for a single tyre listing.
+- `GET /api/shop/config` — Returns canonical shop NAP, opening hours, service areas, and fitting perk rules.
+- `GET /api/shop/status` — Returns real-time open/closed status computed in `Asia/Kolkata` (IST).
+
+## Private Routes (Not Publicly Indexed)
+
+- `/admin/*`, `/login`, `/api/auth/*`, `/api/admin/*`, `/api/upload`, and write methods (`POST`/`PATCH`/`DELETE`) require authenticated admin sessions and are disallowed from crawling in `/robots.txt`.

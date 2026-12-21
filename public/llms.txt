@@ -1,0 +1,21 @@
+# SaharaTyre — Vapi, Gujarat
+
+> Local tyre catalog API and counter-friendly inventory platform for SaharaTyre in GIDC Phase 1, Vapi, Gujarat.
+
+## Key Information
+
+- **Business Name:** SaharaTyre
+- **Location:** Shop No 07, Amidhara Complex, Sahara Tyre, Char Rasta, near CNG Pump, Phase 1, GIDC, Vapi, Gujarat 396195
+- **Service Areas:** Chala, GIDC, Gunjan, NH-48, Vapi
+- **Phone / WhatsApp:** +91 83209 27182
+- **Hours (IST):** Mon – Sat 7:30 AM – 9:00 PM · Sun 7:30 AM – 6:00 PM
+- **Google Maps:** https://share.google/5EZf1xR2nxaHTDKNr
+
+## Machine-Readable Endpoints
+
+- [Full Business & API Reference](/llms-full.txt): Unabridged overview of SaharaTyre Vapi, supported vehicle tyre categories, and public catalog endpoints.
+- [Public Tyre Catalog JSON](/api/tyres): Read-only JSON catalog of available tyres (`?vehicleType=`, `?q=`, `?inStockOnly=true`).
+- [Shop Configuration JSON](/api/shop/config): Canonical shop address, phone, service areas, opening hours, and fitting perks.
+- [Live Shop Open Status JSON](/api/shop/status): Real-time open/closed status in `Asia/Kolkata` (IST).
+- [XML Sitemap](/sitemap.xml): Canonical discovery map.
+- [Security Policy](/.well-known/security.txt): Vulnerability disclosure contact and policy.
