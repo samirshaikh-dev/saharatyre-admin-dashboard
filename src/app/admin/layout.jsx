@@ -1,5 +1,7 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
+import { getAdminSession } from "@/lib/auth/session";
 
 function SidebarFallback() {
   return (
@@ -12,6 +14,14 @@ function SidebarFallback() {
   );
 }
 
+async function AdminAuthGuard({ children }) {
+  const session = await getAdminSession();
+  if (!session) {
+    redirect("/login");
+  }
+  return children;
+}
+
 export default function AdminLayout({ children }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-text md:flex-row">
@@ -19,7 +29,15 @@ export default function AdminLayout({ children }) {
         <AdminSidebar />
       </Suspense>
       <main className="flex-1 overflow-x-hidden px-5 py-8 sm:px-10 sm:py-10">
-        {children}
+        <Suspense
+          fallback={
+            <div className="mx-auto w-full max-w-[1160px] py-12 text-sm text-text-muted">
+              Loading dashboard...
+            </div>
+          }
+        >
+          <AdminAuthGuard>{children}</AdminAuthGuard>
+        </Suspense>
       </main>
     </div>
   );

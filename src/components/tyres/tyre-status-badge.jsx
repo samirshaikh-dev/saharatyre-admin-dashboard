@@ -1,32 +1,10 @@
-export function TyreStatusBadge({ status, price }) {
+export function TyreStatusBadge({ inStock, status, price }) {
+  const effectiveOutOfStock = inStock === false || status === "out-of-stock";
   const isQuoteOnly =
-    status === "published" && (price === null || price === "");
+    !effectiveOutOfStock &&
+    (price === null || price === undefined || price === "" || price === 0);
 
-  if (isQuoteOnly) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/25 bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning">
-        <span
-          aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-warning"
-        />
-        Quote Only
-      </span>
-    );
-  }
-
-  if (status === "published") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">
-        <span
-          aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-success"
-        />
-        Published
-      </span>
-    );
-  }
-
-  if (status === "out-of-stock") {
+  if (effectiveOutOfStock) {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/25 bg-danger/10 px-2.5 py-0.5 text-xs font-medium text-danger">
         <span
@@ -38,13 +16,25 @@ export function TyreStatusBadge({ status, price }) {
     );
   }
 
+  if (isQuoteOnly) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/25 bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning">
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rounded-full bg-warning"
+        />
+        Ask Price
+      </span>
+    );
+  }
+
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background-subtle px-2.5 py-0.5 text-xs font-medium text-text-muted">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">
       <span
         aria-hidden="true"
-        className="h-1.5 w-1.5 rounded-full bg-out-of-stock"
+        className="h-1.5 w-1.5 rounded-full bg-success"
       />
-      Draft
+      In Stock
     </span>
   );
 }

@@ -1,39 +1,16 @@
 "use client";
 
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, Loader2, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { generateTyreSlug } from "@/lib/constants/tyres";
-
-const CATEGORY_OPTIONS = [
-  { value: "bike", label: "Bike Tyres" },
-  { value: "scooty", label: "Scooty Tyres" },
-  { value: "other", label: "Other Tyres" },
-];
-
-const OTHER_SUBCATEGORY_OPTIONS = [
-  { value: "car", label: "Car" },
-  { value: "suv", label: "SUV" },
-  { value: "commercial", label: "Commercial / Truck" },
-  { value: "remould", label: "Remould" },
-];
-
-const CONDITION_OPTIONS = [
-  { value: "new", label: "New" },
-  { value: "used", label: "Used" },
-  { value: "remold", label: "Remold" },
-];
-
-const HUB_OPTIONS = [
-  { value: "both", label: "Both Hubs (Char Rasta & J-Type)" },
-  { value: "char-rasta", label: "Hub 1 — Char Rasta, Phase 1 GIDC" },
-  { value: "j-type", label: "Hub 2 — J-Type Road" },
-];
-
-const STATUS_OPTIONS = [
-  { value: "published", label: "Published" },
-  { value: "draft", label: "Draft" },
-  { value: "out-of-stock", label: "Out of Stock" },
-];
+import {
+  generateTyreSlug,
+  TYRE_CONDITION_LABELS,
+  TYRE_CONDITIONS,
+  TYRE_POSITION_LABELS,
+  TYRE_POSITIONS,
+  VEHICLE_TYPE_LABELS,
+  VEHICLE_TYPES,
+} from "@/lib/constants/tyres";
 
 const inputClass =
   "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-text placeholder:text-text-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
@@ -45,53 +22,81 @@ export function TyreFormModal({
   onClose,
   onSave,
 }) {
-  const [title, setTitle] = useState(initialTyre?.title ?? "");
+  const defaultVehicleType =
+    initialTyre?.vehicleType ??
+    (defaultCategory === "other" ? "car" : (defaultCategory ?? "bike"));
+
+  const [brand, setBrand] = useState(initialTyre?.brand ?? "");
+  const [model, setModel] = useState(initialTyre?.model ?? "");
   const [size, setSize] = useState(initialTyre?.size ?? "");
-  const [slug, setSlug] = useState(initialTyre?.slug ?? "");
-  const [slugTouched, setSlugTouched] = useState(Boolean(initialTyre?.slug));
-  const [category, setCategory] = useState(
-    initialTyre?.category ?? defaultCategory ?? "bike",
+  const [id, setId] = useState(initialTyre?.id ?? "");
+  const [idTouched, setIdTouched] = useState(Boolean(initialTyre?.id));
+  const [vehicleType, setVehicleType] = useState(defaultVehicleType);
+  const [position, setPosition] = useState(
+    initialTyre?.position ?? "front_rear",
   );
-  const [subCategory, setSubCategory] = useState(
-    initialTyre?.subCategory ?? "car",
-  );
+  const [tubeless, setTubeless] = useState(initialTyre?.tubeless ?? true);
   const [condition, setCondition] = useState(initialTyre?.condition ?? "new");
-  const [hub, setHub] = useState(initialTyre?.hub ?? "both");
   const [price, setPrice] = useState(
     initialTyre?.price !== null && initialTyre?.price !== undefined
       ? String(initialTyre.price)
       : "",
   );
-  const [status, setStatus] = useState(initialTyre?.status ?? "published");
+  const [mrp, setMrp] = useState(
+    initialTyre?.mrp !== null && initialTyre?.mrp !== undefined
+      ? String(initialTyre.mrp)
+      : "",
+  );
+  const [offerText, setOfferText] = useState(initialTyre?.offerText ?? "");
+  const [fittingFee, setFittingFee] = useState(
+    initialTyre?.fittingFee !== null && initialTyre?.fittingFee !== undefined
+      ? String(initialTyre.fittingFee)
+      : "",
+  );
+  const [popularFitment, setPopularFitment] = useState(
+    initialTyre?.popularFitment ?? "",
+  );
+  const [inStock, setInStock] = useState(initialTyre?.inStock ?? true);
   const [imageUrl, setImageUrl] = useState(initialTyre?.imageUrl ?? "");
   const [previewUrl, setPreviewUrl] = useState(initialTyre?.imageUrl ?? "");
+
+  // Embedded specs
+  const [dotCode, setDotCode] = useState(initialTyre?.specs?.dotCode ?? "");
+  const [cpkmEstimate, setCpkmEstimate] = useState(
+    initialTyre?.specs?.cpkmEstimate ?? "",
+  );
+  const [loadSpeedIndex, setLoadSpeedIndex] = useState(
+    initialTyre?.specs?.loadSpeedIndex ?? "",
+  );
+  const [warranty, setWarranty] = useState(initialTyre?.specs?.warranty ?? "");
+  const [rimDiameterInch, setRimDiameterInch] = useState(
+    initialTyre?.specs?.rimDiameterInch !== null &&
+      initialTyre?.specs?.rimDiameterInch !== undefined
+      ? String(initialTyre.specs.rimDiameterInch)
+      : "",
+  );
+
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !saving && !uploading) {
         onClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [onClose, saving, uploading]);
 
-  const handleTitleChange = (value) => {
-    setTitle(value);
-    if (!slugTouched) {
-      setSlug(generateTyreSlug(value, size));
+  const updateAutoSlug = (nextBrand, nextModel, nextSize) => {
+    if (!idTouched && mode === "create") {
+      setId(generateTyreSlug(nextBrand, nextModel, nextSize));
     }
   };
 
-  const handleSizeChange = (value) => {
-    setSize(value);
-    if (!slugTouched) {
-      setSlug(generateTyreSlug(title, value));
-    }
-  };
-
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -102,57 +107,115 @@ export function TyreFormModal({
       setError("Image must be 5 MB or smaller.");
       return;
     }
+
     setError("");
     const localUrl = URL.createObjectURL(file);
     setPreviewUrl(localUrl);
-    setImageUrl(localUrl);
+    setUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(payload?.error?.message || "Image upload failed.");
+        setPreviewUrl(imageUrl);
+        return;
+      }
+      setImageUrl(payload.data.imageUrl);
+      setPreviewUrl(payload.data.imageUrl);
+    } catch {
+      setError("Network error while uploading image.");
+      setPreviewUrl(imageUrl);
+    } finally {
+      setUploading(false);
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const trimmedTitle = title.trim();
+    setError("");
+
+    const trimmedBrand = brand.trim();
+    const trimmedModel = model.trim();
     const trimmedSize = size.trim();
-    const trimmedSlug = (slug || generateTyreSlug(trimmedTitle, trimmedSize))
+    const trimmedId = (
+      id || generateTyreSlug(trimmedBrand, trimmedModel, trimmedSize)
+    )
       .trim()
       .toLowerCase();
 
-    if (!trimmedTitle) {
-      setError("Title is required.");
+    if (!trimmedBrand || !trimmedModel) {
+      setError("Brand and model are required.");
       return;
     }
     if (!trimmedSize) {
       setError("Tyre size is required (e.g., 90/90-12 or 100/90-17).");
       return;
     }
-    if (!trimmedSlug) {
-      setError("Slug is required.");
+    if (mode === "create" && !trimmedId) {
+      setError("Slug ID is required.");
       return;
     }
 
-    const parsedPrice = price.trim() === "" ? null : Number(price);
-    if (
-      parsedPrice !== null &&
-      (!Number.isFinite(parsedPrice) || parsedPrice <= 0)
-    ) {
-      setError(
-        "Price must be a positive INR amount or left empty for Quote Only.",
-      );
-      return;
-    }
+    const specsPayload = {
+      dotCode: dotCode.trim() || null,
+      cpkmEstimate: cpkmEstimate.trim() || null,
+      loadSpeedIndex: loadSpeedIndex.trim() || null,
+      warranty: warranty.trim() || null,
+      rimDiameterInch: rimDiameterInch.trim() ? Number(rimDiameterInch) : null,
+    };
+    const hasSpecs = Object.values(specsPayload).some((v) => v !== null);
 
-    onSave({
-      id: initialTyre?.id ?? `tyre-${Date.now()}`,
-      title: trimmedTitle,
-      slug: trimmedSlug,
-      category,
-      subCategory: category === "other" ? subCategory : null,
+    const payload = {
+      ...(mode === "create" ? { id: trimmedId } : {}),
+      brand: trimmedBrand,
+      model: trimmedModel,
       size: trimmedSize,
+      vehicleType,
+      position,
+      tubeless,
       condition,
-      hub,
-      price: parsedPrice === null ? null : Math.round(parsedPrice),
-      imageUrl: imageUrl.trim(),
-      status,
-    });
+      price: price.trim() === "" ? null : Math.round(Number(price)),
+      mrp: mrp.trim() === "" ? null : Math.round(Number(mrp)),
+      offerText: offerText.trim() || null,
+      fittingFee:
+        fittingFee.trim() === "" ? null : Math.round(Number(fittingFee)),
+      popularFitment: popularFitment.trim() || null,
+      inStock,
+      imageUrl: imageUrl.trim() || null,
+      specs: hasSpecs ? specsPayload : null,
+    };
+
+    setSaving(true);
+    try {
+      const endpoint =
+        mode === "edit"
+          ? `/api/tyres/${encodeURIComponent(initialTyre.id)}`
+          : "/api/tyres";
+      const method = mode === "edit" ? "PATCH" : "POST";
+
+      const res = await fetch(endpoint, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(result?.error?.message || "Failed to save tyre listing.");
+        setSaving(false);
+        return;
+      }
+
+      onSave(result.data);
+    } catch {
+      setError("Network error while saving tyre listing.");
+      setSaving(false);
+    }
   };
 
   return (
@@ -162,13 +225,14 @@ export function TyreFormModal({
       aria-modal="true"
       aria-labelledby="tyre-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl border border-border bg-surface p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-surface p-6 shadow-xl">
         <div className="flex items-center justify-between border-b border-border pb-4">
           <h2 id="tyre-modal-title" className="text-lg font-semibold text-text">
             {mode === "edit" ? "Edit Tyre" : "Add Tyre"}
           </h2>
           <button
             type="button"
+            disabled={saving || uploading}
             onClick={onClose}
             aria-label="Close modal"
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-text-muted hover:bg-surface-elevated hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -177,7 +241,7 @@ export function TyreFormModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
           {error && (
             <div
               role="alert"
@@ -187,20 +251,46 @@ export function TyreFormModal({
             </div>
           )}
 
+          {/* Core Identity */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+            <div>
               <label
-                htmlFor="tyre-title"
+                htmlFor="tyre-brand"
                 className="mb-1.5 block text-xs font-medium text-text-muted"
               >
-                Title
+                Brand
               </label>
               <input
-                id="tyre-title"
+                id="tyre-brand"
                 type="text"
-                value={title}
-                onChange={(e) => handleTitleChange(e.target.value)}
-                placeholder="e.g. MRF Zapper FG"
+                required
+                value={brand}
+                onChange={(e) => {
+                  setBrand(e.target.value);
+                  updateAutoSlug(e.target.value, model, size);
+                }}
+                placeholder="e.g. MRF"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tyre-model"
+                className="mb-1.5 block text-xs font-medium text-text-muted"
+              >
+                Model
+              </label>
+              <input
+                id="tyre-model"
+                type="text"
+                required
+                value={model}
+                onChange={(e) => {
+                  setModel(e.target.value);
+                  updateAutoSlug(brand, e.target.value, size);
+                }}
+                placeholder="e.g. Nylogrip Zapper-FG"
                 className={inputClass}
               />
             </div>
@@ -215,8 +305,12 @@ export function TyreFormModal({
               <input
                 id="tyre-size"
                 type="text"
+                required
                 value={size}
-                onChange={(e) => handleSizeChange(e.target.value)}
+                onChange={(e) => {
+                  setSize(e.target.value);
+                  updateAutoSlug(brand, model, e.target.value);
+                }}
                 placeholder="e.g. 90/90-12 or 100/90-17"
                 className={`${inputClass} tabular-nums`}
               />
@@ -224,70 +318,66 @@ export function TyreFormModal({
 
             <div>
               <label
-                htmlFor="tyre-category"
+                htmlFor="tyre-id"
                 className="mb-1.5 block text-xs font-medium text-text-muted"
               >
-                Category
+                Slug ID
+              </label>
+              <input
+                id="tyre-id"
+                type="text"
+                disabled={mode === "edit"}
+                value={id}
+                onChange={(e) => {
+                  setIdTouched(true);
+                  setId(e.target.value);
+                }}
+                placeholder="mrf-zapper-fg-90-90-12"
+                className={`${inputClass} font-mono text-xs disabled:opacity-60`}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tyre-vehicle-type"
+                className="mb-1.5 block text-xs font-medium text-text-muted"
+              >
+                Vehicle Type
               </label>
               <select
-                id="tyre-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                id="tyre-vehicle-type"
+                value={vehicleType}
+                onChange={(e) => setVehicleType(e.target.value)}
                 className={inputClass}
               >
-                {CATEGORY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                {VEHICLE_TYPES.map((vt) => (
+                  <option key={vt} value={vt}>
+                    {VEHICLE_TYPE_LABELS[vt]}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label
-                htmlFor="tyre-slug"
+                htmlFor="tyre-position"
                 className="mb-1.5 block text-xs font-medium text-text-muted"
               >
-                Slug{" "}
-                <span className="font-normal text-text-muted/75">
-                  (auto-generated from title + size)
-                </span>
+                Position
               </label>
-              <input
-                id="tyre-slug"
-                type="text"
-                value={slug}
-                onChange={(e) => {
-                  setSlugTouched(true);
-                  setSlug(e.target.value);
-                }}
-                placeholder="mrf-zapper-fg-90-90-12"
-                className={`${inputClass} font-mono text-xs`}
-              />
+              <select
+                id="tyre-position"
+                value={position}
+                onChange={(e) => setPosition(e.target.value)}
+                className={inputClass}
+              >
+                {TYRE_POSITIONS.map((pos) => (
+                  <option key={pos} value={pos}>
+                    {TYRE_POSITION_LABELS[pos]}
+                  </option>
+                ))}
+              </select>
             </div>
-
-            {category === "other" && (
-              <div>
-                <label
-                  htmlFor="tyre-subcategory"
-                  className="mb-1.5 block text-xs font-medium text-text-muted"
-                >
-                  Vehicle Type
-                </label>
-                <select
-                  id="tyre-subcategory"
-                  value={subCategory}
-                  onChange={(e) => setSubCategory(e.target.value)}
-                  className={inputClass}
-                >
-                  {OTHER_SUBCATEGORY_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
 
             <div>
               <label
@@ -302,121 +392,270 @@ export function TyreFormModal({
                 onChange={(e) => setCondition(e.target.value)}
                 className={inputClass}
               >
-                {CONDITION_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                {TYRE_CONDITIONS.map((cond) => (
+                  <option key={cond} value={cond}>
+                    {TYRE_CONDITION_LABELS[cond]}
                   </option>
                 ))}
               </select>
             </div>
 
+            <div className="flex items-end gap-5 pb-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-text">
+                <input
+                  type="checkbox"
+                  checked={tubeless}
+                  onChange={(e) => setTubeless(e.target.checked)}
+                  className="h-4 w-4 rounded border-border accent-primary"
+                />
+                Tubeless
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-text">
+                <input
+                  type="checkbox"
+                  checked={inStock}
+                  onChange={(e) => setInStock(e.target.checked)}
+                  className="h-4 w-4 rounded border-border accent-success"
+                />
+                In Stock
+              </label>
+            </div>
+          </div>
+
+          {/* Pricing & Fitment */}
+          <div className="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="tyre-price"
                 className="mb-1.5 block text-xs font-medium text-text-muted"
               >
-                Price (INR ₹){" "}
-                <span className="font-normal text-text-muted/75">
-                  — blank for Quote Only
-                </span>
+                Price (₹) — blank = Ask Price
               </label>
               <input
                 id="tyre-price"
                 type="number"
-                min="0"
+                min="1"
                 step="1"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                placeholder="Ask Price"
+                placeholder="1380"
                 className={`${inputClass} tabular-nums`}
               />
             </div>
 
             <div>
               <label
-                htmlFor="tyre-status"
+                htmlFor="tyre-mrp"
                 className="mb-1.5 block text-xs font-medium text-text-muted"
               >
-                Status
+                MRP (₹)
               </label>
-              <select
-                id="tyre-status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className={inputClass}
+              <input
+                id="tyre-mrp"
+                type="number"
+                min="1"
+                step="1"
+                value={mrp}
+                onChange={(e) => setMrp(e.target.value)}
+                placeholder="1550"
+                className={`${inputClass} tabular-nums`}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tyre-fitting-fee"
+                className="mb-1.5 block text-xs font-medium text-text-muted"
               >
-                {STATUS_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                Fitting Fee (₹)
+              </label>
+              <input
+                id="tyre-fitting-fee"
+                type="number"
+                min="0"
+                step="1"
+                value={fittingFee}
+                onChange={(e) => setFittingFee(e.target.value)}
+                placeholder="Default (100)"
+                className={`${inputClass} tabular-nums`}
+              />
             </div>
 
             <div className="sm:col-span-2">
               <label
-                htmlFor="tyre-hub"
+                htmlFor="tyre-fitment"
                 className="mb-1.5 block text-xs font-medium text-text-muted"
               >
-                Vapi Hub Availability
+                Popular Fitment
               </label>
-              <select
-                id="tyre-hub"
-                value={hub}
-                onChange={(e) => setHub(e.target.value)}
+              <input
+                id="tyre-fitment"
+                type="text"
+                value={popularFitment}
+                onChange={(e) => setPopularFitment(e.target.value)}
+                placeholder="Activa · Jupiter · Access 125"
                 className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tyre-offer"
+                className="mb-1.5 block text-xs font-medium text-text-muted"
               >
-                {HUB_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                Offer Badge
+              </label>
+              <input
+                id="tyre-offer"
+                type="text"
+                value={offerText}
+                onChange={(e) => setOfferText(e.target.value)}
+                placeholder="Free fitting in Vapi"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          {/* Technical Specs */}
+          <div className="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="tyre-dot"
+                className="mb-1.5 block text-xs font-medium text-text-muted"
+              >
+                DOT Batch Code
+              </label>
+              <input
+                id="tyre-dot"
+                type="text"
+                value={dotCode}
+                onChange={(e) => setDotCode(e.target.value)}
+                placeholder="DOT 4225"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tyre-load-speed"
+                className="mb-1.5 block text-xs font-medium text-text-muted"
+              >
+                Load / Speed Index
+              </label>
+              <input
+                id="tyre-load-speed"
+                type="text"
+                value={loadSpeedIndex}
+                onChange={(e) => setLoadSpeedIndex(e.target.value)}
+                placeholder="54J"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tyre-rim"
+                className="mb-1.5 block text-xs font-medium text-text-muted"
+              >
+                Rim Diameter (in)
+              </label>
+              <input
+                id="tyre-rim"
+                type="number"
+                min="8"
+                max="30"
+                step="1"
+                value={rimDiameterInch}
+                onChange={(e) => setRimDiameterInch(e.target.value)}
+                placeholder="12"
+                className={`${inputClass} tabular-nums`}
+              />
             </div>
 
             <div className="sm:col-span-2">
               <label
-                htmlFor="tyre-image-file"
+                htmlFor="tyre-cpkm"
                 className="mb-1.5 block text-xs font-medium text-text-muted"
               >
-                Tyre Image (1:1 preview · JPEG/PNG/WebP, max 5 MB)
+                CPKM / Grip Estimate
               </label>
-              <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-background-subtle">
-                  {previewUrl ? (
-                    // biome-ignore lint/performance/noImgElement: local blob preview before upload
-                    <img
-                      src={previewUrl}
-                      alt="Tyre preview"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <ImagePlus
-                      aria-hidden="true"
-                      className="h-5 w-5 text-text-muted"
-                    />
-                  )}
-                </div>
-                <div className="flex-1 space-y-2">
-                  <input
-                    id="tyre-image-file"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleFileChange}
-                    className="block w-full text-xs text-text-muted file:mr-3 file:rounded-md file:border file:border-border file:bg-background-subtle file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-text hover:file:bg-surface-elevated"
+              <input
+                id="tyre-cpkm"
+                type="text"
+                value={cpkmEstimate}
+                onChange={(e) => setCpkmEstimate(e.target.value)}
+                placeholder="₹0.05 / km (~28,000 km)"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tyre-warranty"
+                className="mb-1.5 block text-xs font-medium text-text-muted"
+              >
+                Warranty
+              </label>
+              <input
+                id="tyre-warranty"
+                type="text"
+                value={warranty}
+                onChange={(e) => setWarranty(e.target.value)}
+                placeholder="6 Years Manufacturer"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          {/* Image Upload */}
+          <div className="border-t border-border pt-4">
+            <label
+              htmlFor="tyre-image-file"
+              className="mb-1.5 block text-xs font-medium text-text-muted"
+            >
+              Tyre Photo (1:1 preview · JPEG/PNG/WebP, max 5 MB)
+            </label>
+            <div className="flex items-center gap-4">
+              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-background-subtle">
+                {previewUrl ? (
+                  // biome-ignore lint/performance/noImgElement: 1:1 admin crop preview
+                  <img
+                    src={previewUrl}
+                    alt="Tyre preview"
+                    className="h-full w-full object-cover"
                   />
-                  <input
-                    type="url"
-                    aria-label="Or paste Cloudinary image URL"
-                    value={imageUrl}
-                    onChange={(e) => {
-                      setImageUrl(e.target.value);
-                      setPreviewUrl(e.target.value);
-                    }}
-                    placeholder="Or paste image URL (https://res.cloudinary.com/...)"
-                    className="h-8 w-full rounded-md border border-border bg-background px-2.5 text-xs text-text placeholder:text-text-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                ) : (
+                  <ImagePlus
+                    aria-hidden="true"
+                    className="h-5 w-5 text-text-muted"
                   />
-                </div>
+                )}
+                {uploading && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-background/70">
+                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                  </div>
+                )}
+              </div>
+              <div className="flex-1 space-y-2">
+                <input
+                  id="tyre-image-file"
+                  type="file"
+                  disabled={uploading}
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleFileChange}
+                  className="block w-full text-xs text-text-muted file:mr-3 file:rounded-md file:border file:border-border file:bg-background-subtle file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-text hover:file:bg-surface-elevated"
+                />
+                <input
+                  type="url"
+                  aria-label="Or paste Cloudinary image URL"
+                  value={imageUrl}
+                  onChange={(e) => {
+                    setImageUrl(e.target.value);
+                    setPreviewUrl(e.target.value);
+                  }}
+                  placeholder="Or paste image URL (https://res.cloudinary.com/...)"
+                  className="h-8 w-full rounded-md border border-border bg-background px-2.5 text-xs text-text placeholder:text-text-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                />
               </div>
             </div>
           </div>
@@ -424,16 +663,22 @@ export function TyreFormModal({
           <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
             <button
               type="button"
+              disabled={saving || uploading}
               onClick={onClose}
-              className="h-9 rounded-lg border border-border bg-surface px-4 text-sm font-medium text-text-muted transition-colors hover:bg-surface-elevated hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-10 rounded-lg border border-border bg-surface px-4 text-sm font-medium text-text-muted transition-colors hover:bg-surface-elevated hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-pressed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              disabled={saving || uploading}
+              className="h-10 rounded-lg bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-pressed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              {mode === "edit" ? "Save Changes" : "Create Tyre"}
+              {saving
+                ? "Saving..."
+                : mode === "edit"
+                  ? "Save Changes"
+                  : "Create Tyre"}
             </button>
           </div>
         </form>

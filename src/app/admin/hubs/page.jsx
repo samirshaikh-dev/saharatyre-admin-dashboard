@@ -1,18 +1,27 @@
+import { ShopConfigEditor } from "@/components/shop/shop-config-editor";
 import { TyreStatusBadge } from "@/components/tyres/tyre-status-badge";
 import { SAHARA_HUBS } from "@/lib/constants/tyres";
 
 export const metadata = {
-  title: "Hubs & Pricing",
+  title: "Shop Config & Hubs",
 };
 
 export default function AdminHubsPage() {
   return (
     <div className="mx-auto w-full max-w-[1160px]">
       <header className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight text-text">
-          Hubs &amp; Pricing
-        </h1>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-text">
+            Shop Config &amp; Hubs
+          </h1>
+          <p className="mt-0.5 text-xs text-text-muted">
+            Manage Vapi shop contact details, fitting perks, service areas, and
+            hub reference.
+          </p>
+        </div>
       </header>
+
+      <ShopConfigEditor />
 
       <section
         aria-label="SaharaTyre Vapi hubs"
@@ -55,7 +64,7 @@ export default function AdminHubsPage() {
                     </p>
                   </td>
                   <td className="whitespace-nowrap px-5 py-4 text-right">
-                    <TyreStatusBadge status={hub.status} price={1} />
+                    <TyreStatusBadge inStock price={1} />
                   </td>
                 </tr>
               ))}

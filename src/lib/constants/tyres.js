@@ -7,6 +7,8 @@ export const VEHICLE_TYPES = [
   "commercial",
 ];
 
+export const TWO_WHEELER_VEHICLE_TYPES = ["bike", "scooty"];
+
 export const VEHICLE_TYPE_LABELS = {
   bike: "Bike",
   scooty: "Scooty",
@@ -14,6 +16,14 @@ export const VEHICLE_TYPE_LABELS = {
   suv: "SUV",
   truck: "Truck",
   commercial: "Commercial",
+};
+
+export const TYRE_POSITIONS = ["front", "rear", "front_rear"];
+
+export const TYRE_POSITION_LABELS = {
+  front: "Front",
+  rear: "Rear",
+  front_rear: "Front / Rear",
 };
 
 export const TYRE_CONDITIONS = ["new", "used", "remold"];
@@ -24,12 +34,59 @@ export const TYRE_CONDITION_LABELS = {
   remold: "Remold",
 };
 
+export const TYRE_SORT_OPTIONS = [
+  "featured",
+  "price_asc",
+  "price_desc",
+  "updated_desc",
+];
+
+export const INQUIRY_STATUSES = [
+  "sent_to_whatsapp",
+  "confirmed",
+  "completed",
+  "cancelled",
+];
+
+export const INQUIRY_STATUS_LABELS = {
+  sent_to_whatsapp: "Sent to WhatsApp",
+  confirmed: "Confirmed",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+export const PAYMENT_METHODS = ["cash", "upi"];
+
+export const QUOTE_INQUIRY_TYPES = ["ask_price", "size_help"];
+
+export const QUOTE_SOURCE_SCREENS = [
+  "catalog_card",
+  "tyre_detail_sheet",
+  "shop_screen",
+];
+
+export const CLIENT_PLATFORMS = ["ios", "android", "web"];
+
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp",
+];
+
+export const MAX_VOICE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+
+export const ALLOWED_VOICE_MIME_TYPES = [
+  "audio/mp4",
+  "audio/m4a",
+  "audio/x-m4a",
+  "audio/wav",
+  "audio/x-wav",
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/webm",
+  "audio/ogg",
 ];
 
 export const TYRE_CATEGORIES = {
@@ -57,18 +114,19 @@ export const OTHER_SUBCATEGORY_FILTERS = [
   { key: "all", label: "All" },
   { key: "car", label: "Car" },
   { key: "suv", label: "SUV" },
+  { key: "truck", label: "Truck" },
   { key: "commercial", label: "Commercial" },
-  { key: "remould", label: "Remould" },
+  { key: "remold", label: "Remold" },
 ];
 
 export const SAHARA_HUBS = [
   {
     id: "char-rasta",
     name: "Hub 1 — Char Rasta",
-    address: "Char Rasta, Phase 1 GIDC, Vapi, Gujarat",
+    address:
+      "Shop No 07, Amidhara Complex, Sahara Tyre, Char Rasta, near CNG Pump, Phase 1, GIDC, Vapi, Gujarat 396195",
     focus: "Two-wheeler, Car & Fast Fitting Counter",
-    pricingNote:
-      "Standard Vapi counter pricing; free fitting on eligible sets.",
+    pricingNote: "Standard Vapi counter pricing; free fitting on 2+ tyres.",
     status: "published",
   },
   {
@@ -82,7 +140,13 @@ export const SAHARA_HUBS = [
   },
 ];
 
-export function generateTyreSlug(title, size) {
-  const combined = `${title ?? ""} ${size ?? ""}`.trim().toLowerCase();
+export function generateTyreSlug(brand, model, size) {
+  const combined = `${brand ?? ""} ${model ?? ""} ${size ?? ""}`
+    .trim()
+    .toLowerCase();
   return combined.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+export function getTyreDisplayName(tyre) {
+  return `${tyre?.brand ?? ""} ${tyre?.model ?? ""}`.trim();
 }

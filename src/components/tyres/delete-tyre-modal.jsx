@@ -2,19 +2,27 @@
 
 import { X } from "lucide-react";
 import { useEffect } from "react";
+import { getTyreDisplayName } from "@/lib/constants/tyres";
 
-export function DeleteTyreModal({ tyre, onCancel, onConfirm }) {
+export function DeleteTyreModal({
+  tyre,
+  deleting = false,
+  onCancel,
+  onConfirm,
+}) {
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !deleting) {
         onCancel();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onCancel]);
+  }, [onCancel, deleting]);
 
   if (!tyre) return null;
+
+  const displayName = getTyreDisplayName(tyre);
 
   return (
     <div
@@ -33,6 +41,7 @@ export function DeleteTyreModal({ tyre, onCancel, onConfirm }) {
           </h2>
           <button
             type="button"
+            disabled={deleting}
             onClick={onCancel}
             aria-label="Close delete confirmation"
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-text-muted hover:bg-surface-elevated hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -43,24 +52,28 @@ export function DeleteTyreModal({ tyre, onCancel, onConfirm }) {
 
         <p className="mt-3 text-sm leading-relaxed text-text-muted">
           Are you sure you want to remove{" "}
-          <span className="font-medium text-text">{tyre.title}</span>? This
-          action cannot be undone.
+          <span className="font-medium text-text">
+            {displayName} ({tyre.size})
+          </span>
+          ? This action cannot be undone.
         </p>
 
         <div className="mt-6 flex items-center justify-end gap-2.5">
           <button
             type="button"
+            disabled={deleting}
             onClick={onCancel}
-            className="h-9 rounded-lg border border-border bg-surface px-4 text-sm font-medium text-text-muted transition-colors hover:bg-surface-elevated hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-10 rounded-lg border border-border bg-surface px-4 text-sm font-medium text-text-muted transition-colors hover:bg-surface-elevated hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Cancel
           </button>
           <button
             type="button"
+            disabled={deleting}
             onClick={() => onConfirm(tyre.id)}
-            className="h-9 rounded-lg bg-danger px-4 text-sm font-medium text-on-primary transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+            className="h-10 rounded-lg bg-danger px-4 text-sm font-medium text-on-primary transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
           >
-            Delete
+            {deleting ? "Deleting..." : "Delete"}
           </button>
         </div>
       </div>

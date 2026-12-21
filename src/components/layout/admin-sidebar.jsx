@@ -5,13 +5,15 @@ import {
   ChevronsLeft,
   ChevronsRight,
   CircleDot,
+  ClipboardList,
+  LogOut,
   MapPin,
   Menu,
   Truck,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils/format";
 
@@ -32,16 +34,33 @@ const NAV_ITEMS = [
     icon: Truck,
   },
   {
+    href: "/admin/inquiries",
+    label: "Inquiries",
+    icon: ClipboardList,
+  },
+  {
     href: "/admin/hubs",
-    label: "Hubs & Pricing",
+    label: "Shop Config",
     icon: MapPin,
   },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleLogout = async () => {
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.push("/login");
+      router.refresh();
+    }
+  };
 
   const renderNavLinks = (isCollapsed = false, onNavigate) => (
     <nav
@@ -90,6 +109,44 @@ export function AdminSidebar() {
     </nav>
   );
 
+  const renderSignOut = (isCollapsed = false) => (
+    <div className="border-t border-border p-3">
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={signingOut}
+        title={isCollapsed ? "Sign Out" : undefined}
+        className={cn(
+          "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface hover:text-text disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+          isCollapsed && "justify-center px-2",
+        )}
+      >
+        <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+        {!isCollapsed && (
+          <span>{signingOut ? "Signing out..." : "Sign Out"}</span>
+        )}
+      </button>
+    </div>
+  );
+
+  const renderSignOut = (isCollapsed = false) => (
+    <div className="border-t border-border p-3">
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={signingOut}
+        title={isCollapsed ? "Sign Out" : undefined}
+        className={cn(
+          "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface hover:text-text disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+          isCollapsed && "justify-center px-2",
+        )}
+      >
+        <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+        {!isCollapsed && <span>{signingOut ? "Signing out..." : "Sign Out"}</span>}
+      </button>
+    </div>
+  );
+
   return (
     <>
       {/* Mobile top bar */}
@@ -101,7 +158,7 @@ export function AdminSidebar() {
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Open navigation menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Menu aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -130,7 +187,10 @@ export function AdminSidebar() {
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
-            {renderNavLinks(false, () => setMobileOpen(false))}
+            <div className="flex-1 overflow-y-auto">
+              {renderNavLinks(false, () => setMobileOpen(false))}
+            </div>
+            {renderSignOut(false)}
           </aside>
         </div>
       )}
@@ -171,6 +231,7 @@ export function AdminSidebar() {
         <div className="flex-1 overflow-y-auto">
           {renderNavLinks(collapsed)}
         </div>
+        {renderSignOut(collapsed)}
       </aside>
     </>
   );

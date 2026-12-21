@@ -125,28 +125,44 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
 | `src/app/admin/layout.jsx` | Light-mode `/admin` dashboard shell with collapsible `AdminSidebar`. |
 | `src/app/admin/page.jsx` | Redirects `/admin` to `/admin/tyres/bike`. |
 | `src/app/admin/tyres/[category]/page.jsx` | Dedicated tyre category views (`bike`, `scooty`, `other`). |
-| `src/app/admin/hubs/page.jsx` | Hubs & Pricing quick reference (Hub 1: Char Rasta, Phase 1 GIDC; Hub 2: J-Type Road). |
+| `src/app/admin/hubs/page.jsx` | Shop Config editor (`GET`/`PATCH /api/shop/config`) & Vapi Hubs quick reference. |
+| `src/app/admin/inquiries/page.jsx` | Bag Order Inquiries (`GET /api/inquiries`, `PATCH /api/inquiries/[id]`) & Quote/Size Help demand logs. |
 | `src/app/admin/new/page.jsx` | Add new tyre listing route scaffold. |
 | `src/app/admin/[id]/page.jsx` | Edit existing tyre listing route scaffold. |
 | `src/app/api/auth/login/route.js` | `POST /api/auth/login` — verifies env admin credentials and sets signed `HttpOnly` cookie. |
 | `src/app/api/auth/logout/route.js` | `POST /api/auth/logout` — clears admin session cookie. |
-| `src/app/api/tyres/route.js` | `GET /api/tyres` (public Expo API) & `POST /api/tyres` (admin create). |
-| `src/app/api/tyres/[id]/route.js` | `GET /api/tyres/[id]` (public) & `PATCH`/`DELETE /api/tyres/[id]` (admin). |
-| `src/app/api/upload/route.js` | `POST /api/upload` (admin) — validates and uploads tyre images to Cloudinary. |
-| `src/components/ui/` | Reusable design-system primitives. |
-| `src/components/layout/admin-sidebar.jsx` | Collapsible light-mode left sidebar (`MENU`, `<<`, active pill underline, mobile drawer). |
-| `src/components/tyres/tyre-category-view.jsx` | Minimal bordered `Title \| Slug \| Status \| Actions` table, `+` header action, Other Tyres sub-filters, and empty state. |
-| `src/components/tyres/tyre-form-modal.jsx` | Create/Edit tyre modal with auto-slug, SaharaTyre fields, and `1:1` image preview. |
+| `src/app/api/tyres/route.js` | `GET /api/tyres` (public Expo catalog feed with filtering, pagination, ETag) & `POST /api/tyres` (admin create). |
+| `src/app/api/tyres/[id]/route.js` | `GET /api/tyres/[id]` (public detail) & `PATCH`/`DELETE /api/tyres/[id]` (admin). |
+| `src/app/api/tyres/validate/route.js` | `POST /api/tyres/validate` (public) — batch bag price/stock validation & authoritative totals. |
+| `src/app/api/shop/config/route.js` | `GET /api/shop/config` (public, ETag) & `PATCH /api/shop/config` (admin singleton upsert). |
+| `src/app/api/shop/status/route.js` | `GET /api/shop/status` (public) — server-computed IST Open/Closed status & holiday overrides. |
+| `src/app/api/inquiries/route.js` | `POST /api/inquiries` (public bag order inquiry with `Idempotency-Key` & WhatsApp message) & `GET /api/inquiries` (admin). |
+| `src/app/api/inquiries/[id]/route.js` | `PATCH /api/inquiries/[id]` (admin) — update inquiry status. |
+| `src/app/api/inquiries/quote/route.js` | `POST /api/inquiries/quote` (public fire-and-forget demand log) & `GET /api/inquiries/quote` (admin). |
+| `src/app/api/search/voice/route.js` | `POST /api/search/voice` (public) — multipart audio STT & Gujarati/Hindi/English tyre-size normalization. |
+| `src/app/api/upload/route.js` | `POST /api/upload` (admin) — magic-byte & size validated upload to Cloudinary. |
+| `src/components/auth/login-form.jsx` | Client sign-in form posting to `/api/auth/login`. |
+| `src/components/inquiries/inquiries-view.jsx` | Admin table for WhatsApp bag inquiries and quote/size-help demand logs. |
+| `src/components/shop/shop-config-editor.jsx` | Admin form for live `ShopConfig` updates. |
+| `src/components/layout/admin-sidebar.jsx` | Collapsible light-mode left sidebar (`MENU`, `<<`, active pill underline, Sign Out, mobile drawer). |
+| `src/components/tyres/tyre-category-view.jsx` | Live high-contrast tyre table wired to `/api/tyres` with search, inline stock toggle, and CRUD modals. |
+| `src/components/tyres/tyre-form-modal.jsx` | Create/Edit tyre modal for the full `Tyre` + `TyreSpecs` model with live Cloudinary upload & `1:1` preview. |
 | `src/components/tyres/delete-tyre-modal.jsx` | Accessible delete confirmation modal. |
-| `src/components/tyres/tyre-status-badge.jsx` | Colored dot status pill (`Published`, `Quote Only`, `Draft`, `Out of Stock`). |
-| `src/db/schema.js` | Drizzle ORM PostgreSQL schema for `tyres` (`vehicle_type`, `tyre_condition`, indexes). |
+| `src/components/tyres/tyre-status-badge.jsx` | Colored dot status pill (`In Stock`, `Ask Price`, `Out of Stock`). |
+| `src/db/schema.js` | Drizzle ORM PostgreSQL schema for `tyres`, `shop_config`, `inquiries`, `inquiry_items`, and `price_quote_inquiries`. |
 | `src/db/index.js` | Server-only Neon + Drizzle database client (`getDb()`). |
-| `src/lib/auth/session.js` | Server-only env-credential verification and signed `HttpOnly` cookie helpers. |
+| `src/lib/auth/session.js` | Server-only env-credential verification (`timingSafeEqual`) and HMAC-signed `HttpOnly` cookie helpers. |
 | `src/lib/cloudinary/client.js` | Server-only Cloudinary v2 SDK client configuration (`getCloudinary()`). |
-| `src/lib/api/response.js` | Consistent JSON response helpers (`jsonOk`, `jsonCreated`, `jsonError`). |
-| `src/lib/constants/tyres.js` | Shared tyre categories, sub-filters, Vapi hubs, `generateTyreSlug()`, vehicle types, conditions, and upload limits. |
+| `src/lib/api/response.js` | Consistent JSON response envelopes (`jsonOk`, `jsonCreated`, `jsonError`, `zodErrorResponse`, `computeEtag`). |
+| `src/lib/api/rate-limit.js` | Sliding-window IP rate limiter for public and auth endpoints. |
+| `src/lib/shop/config.js` | Default `ShopConfig`, DB loader, serializer, and IST `computeShopOpenStatus()`. |
+| `src/lib/inquiries/totals.js` | Authoritative server-side bag total calculation, `inquiryCode` generator, and WhatsApp message formatter. |
+| `src/lib/search/voice-normalize.js` | Gujarati/Hindi/English spoken tyre-size and vehicle-type query normalizer. |
+| `src/lib/constants/tyres.js` | Shared tyre categories, positions, conditions, statuses, Vapi hubs, `generateTyreSlug()`, and upload limits. |
 | `src/lib/utils/format.js` | INR currency formatting (`formatInr`) and class name helper (`cn`). |
-| `src/validations/tyre.js` | Zod schemas for tyre create/update payloads and `GET /api/tyres` query filters. |
+| `src/validations/tyre.js` | Zod schemas for tyre create/update, `GET /api/tyres` query filters, and `POST /api/tyres/validate`. |
+| `src/validations/inquiry.js` | Zod schemas for `POST /api/inquiries`, `PATCH /api/inquiries/[id]`, and `POST /api/inquiries/quote`. |
+| `src/validations/shop.js` | Zod schema for `PATCH /api/shop/config`. |
 | `drizzle.config.mjs` | Drizzle Kit configuration pointing to `src/db/schema.js` and Neon `DATABASE_URL`. |
 | `next.config.mjs` | Next.js 16 configuration (`cacheComponents`, `partialPrefetching`, `reactCompiler`, Cloudinary remote image pattern). |
 | `biome.json` | Biome linter and formatter configuration. |
