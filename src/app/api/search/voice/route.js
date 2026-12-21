@@ -1,4 +1,5 @@
 import { CONFIG } from "@/config/config";
+import { handleCorsPreflight, withCors } from "@/lib/api/cors";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 import { jsonError, jsonOk } from "@/lib/api/response";
 import {
@@ -8,8 +9,17 @@ import {
 import { normalizeVoiceTranscript } from "@/lib/search/voice-normalize";
 
 const ALLOWED_LOCALES = new Set(["gu-IN", "hi-IN", "en-IN", "auto"]);
+const PUBLIC_CORS = { methods: ["POST", "OPTIONS"] };
+
+export function OPTIONS(request) {
+  return handleCorsPreflight(request, PUBLIC_CORS);
+}
 
 export async function POST(request) {
+  return withCors(await handleVoiceSearch(request), request, PUBLIC_CORS);
+}
+
+async function handleVoiceSearch(request) {
   const limited = checkRateLimit(request, {
     bucket: "search:voice",
     limit: 15,

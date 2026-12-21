@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { tyres } from "@/db/schema";
+import { handleCorsPreflight, withCors } from "@/lib/api/cors";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 import {
   computeEtag,
@@ -44,7 +45,17 @@ function serializeTyre(row) {
   };
 }
 
+const PUBLIC_CORS = { methods: ["GET", "OPTIONS"] };
+
+export function OPTIONS(request) {
+  return handleCorsPreflight(request, PUBLIC_CORS);
+}
+
 export async function GET(request) {
+  return withCors(await handleGetTyres(request), request, PUBLIC_CORS);
+}
+
+async function handleGetTyres(request) {
   const limited = checkRateLimit(request, {
     bucket: "tyres:list",
     limit: 120,

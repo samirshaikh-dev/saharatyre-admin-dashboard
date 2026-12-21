@@ -1,6 +1,7 @@
 import { inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { tyres } from "@/db/schema";
+import { handleCorsPreflight, withCors } from "@/lib/api/cors";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 import { jsonError, jsonOk, zodErrorResponse } from "@/lib/api/response";
 import { calculateInquiryTotals } from "@/lib/inquiries/totals";
@@ -8,7 +9,17 @@ import { getShopConfigRow } from "@/lib/shop/config";
 import { formatInr } from "@/lib/utils/format";
 import { validateBagSchema } from "@/validations/tyre";
 
+const PUBLIC_CORS = { methods: ["POST", "OPTIONS"] };
+
+export function OPTIONS(request) {
+  return handleCorsPreflight(request, PUBLIC_CORS);
+}
+
 export async function POST(request) {
+  return withCors(await handleValidateBag(request), request, PUBLIC_CORS);
+}
+
+async function handleValidateBag(request) {
   const limited = checkRateLimit(request, {
     bucket: "tyres:validate",
     limit: 60,

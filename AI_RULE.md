@@ -156,6 +156,7 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
 | `src/lib/cloudinary/client.js` | Server-only Cloudinary v2 SDK client configuration (`getCloudinary()`). |
 | `src/lib/api/response.js` | Consistent JSON response envelopes (`jsonOk`, `jsonCreated`, `jsonError`, `zodErrorResponse`, `computeEtag`). |
 | `src/lib/api/rate-limit.js` | Sliding-window IP rate limiter for public and auth endpoints. |
+| `src/lib/api/cors.js` | Re-export barrel for `cors-config.js` (`withCors`, `handleCorsPreflight`) used by all public API routes. |
 | `cors-config.js` | Explicit-origin CORS allowlist and helpers (getCorsHeaders, withCors, handleCorsPreflight) for public API routes. Configure trusted browser origins via CORS_ALLOWED_ORIGINS. |
 | `src/lib/shop/config.js` | Default `ShopConfig`, DB loader, serializer, and IST `computeShopOpenStatus()`. |
 | `src/lib/inquiries/totals.js` | Authoritative server-side bag total calculation, `inquiryCode` generator, and WhatsApp message formatter. |

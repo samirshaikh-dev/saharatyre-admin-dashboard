@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { priceQuoteInquiries, tyres } from "@/db/schema";
+import { handleCorsPreflight, withCors } from "@/lib/api/cors";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 import {
   jsonCreated,
@@ -51,7 +52,17 @@ export async function GET() {
   }
 }
 
+const PUBLIC_CORS = { methods: ["POST", "OPTIONS"] };
+
+export function OPTIONS(request) {
+  return handleCorsPreflight(request, PUBLIC_CORS);
+}
+
 export async function POST(request) {
+  return withCors(await handleCreateQuote(request), request, PUBLIC_CORS);
+}
+
+async function handleCreateQuote(request) {
   const limited = checkRateLimit(request, {
     bucket: "inquiries:quote",
     limit: 20,

@@ -23,11 +23,15 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "http://127.0.0.1:3000",
   "http://localhost:8081",
   "http://127.0.0.1:8081",
+  "http://localhost:19006",
+  "http://127.0.0.1:19006",
 ];
 
 const ALLOWED_METHODS = ["GET", "POST", "PATCH", "DELETE", "OPTIONS"];
 const ALLOWED_HEADERS = [
   "Content-Type",
+  "Accept",
+  "If-None-Match",
   "Authorization",
   "Idempotency-Key",
   "X-Requested-With",
@@ -101,17 +105,36 @@ export function getCorsHeaders(request, options = {}) {
   return corsHeaders;
 }
 
+function appendVaryOrigin(headers) {
+  const existing = headers.get("Vary");
+  if (!existing) {
+    headers.set("Vary", "Origin");
+    return;
+  }
+  const values = existing.split(",").map((v) => v.trim().toLowerCase());
+  if (!values.includes("origin")) {
+    headers.set("Vary", `${existing}, Origin`);
+  }
+}
+
 /**
  * Apply CORS headers to an existing Response (mutates a copy via Headers).
+ * Always appends `Vary: Origin` so shared caches (e.g. Vercel CDN) do not
+ * serve a CORS-less response cached for a non-browser client to an allowlisted
+ * browser origin.
  */
 export function withCors(response, request, options = {}) {
   const corsHeaders = getCorsHeaders(request, options);
-  if (Object.keys(corsHeaders).length === 0) return response;
-
   const headers = new Headers(response.headers);
+
   for (const [key, value] of Object.entries(corsHeaders)) {
-    headers.set(key, value);
+    if (key.toLowerCase() === "vary") {
+      appendVaryOrigin(headers);
+    } else {
+      headers.set(key, value);
+    }
   }
+  appendVaryOrigin(headers);
 
   return new Response(response.body, {
     status: response.status,
@@ -127,7 +150,7 @@ export function withCors(response, request, options = {}) {
 export function handleCorsPreflight(request, options = {}) {
   const origin = request?.headers?.get?.("origin");
   if (!origin || !isOriginAllowed(origin)) {
-    return new Response(null, { status: 403 });
+    return new Response(null, { status: 403, headers: { Vary: "Origin" } });
   }
 
   return new Response(null, {

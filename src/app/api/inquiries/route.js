@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { inquiries, inquiryItems, tyres } from "@/db/schema";
+import { handleCorsPreflight, withCors } from "@/lib/api/cors";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 import {
   jsonCreated,
@@ -19,6 +20,11 @@ import { getShopConfigRow } from "@/lib/shop/config";
 import { createInquirySchema } from "@/validations/inquiry";
 
 const IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const PUBLIC_CORS = { methods: ["POST", "OPTIONS"] };
+
+export function OPTIONS(request) {
+  return handleCorsPreflight(request, PUBLIC_CORS);
+}
 
 export async function GET() {
   const { response: authError } = await requireAdminSession();
@@ -66,6 +72,10 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  return withCors(await handleCreateInquiry(request), request, PUBLIC_CORS);
+}
+
+async function handleCreateInquiry(request) {
   const perMinuteLimit = checkRateLimit(request, {
     bucket: "inquiries:create:min",
     limit: 10,

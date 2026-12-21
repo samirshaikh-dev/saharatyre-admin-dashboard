@@ -1,5 +1,6 @@
 import { getDb } from "@/db";
 import { shopConfig } from "@/db/schema";
+import { handleCorsPreflight, withCors } from "@/lib/api/cors";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 import {
   computeEtag,
@@ -17,7 +18,17 @@ import {
 } from "@/lib/shop/config";
 import { updateShopConfigSchema } from "@/validations/shop";
 
+const PUBLIC_CORS = { methods: ["GET", "OPTIONS"] };
+
+export function OPTIONS(request) {
+  return handleCorsPreflight(request, PUBLIC_CORS);
+}
+
 export async function GET(request) {
+  return withCors(await handleGetShopConfig(request), request, PUBLIC_CORS);
+}
+
+async function handleGetShopConfig(request) {
   const limited = checkRateLimit(request, {
     bucket: "shop:config",
     limit: 60,
