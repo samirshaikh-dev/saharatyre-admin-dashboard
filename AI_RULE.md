@@ -1,4 +1,4 @@
-﻿# AI Rules & Engineering Directives â€” SaharaTyre Admin Dashboard & API
+# AI Rules & Engineering Directives â€” SaharaTyre Admin Dashboard & API
 
 > **Repository:** `saharatyre-admin-dashboard`  
 > **Brand:** SaharaTyre (Local Tyre Catalog & Inquiry Platform â€” Vapi: Chala, GIDC, Gunjan, NH-48)  
@@ -124,7 +124,7 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
 | `src/app/login/page.jsx` | Admin sign-in route (env-based single-owner login). |
 | `src/app/admin/layout.jsx` | Light-mode `/admin` dashboard shell with collapsible `AdminSidebar`. |
 | `src/app/admin/page.jsx` | Redirects `/admin` to `/admin/tyres/bike`. |
-| `src/app/admin/tyres/[category]/page.jsx` | Dedicated tyre category views (`bike`, `scooty`, `other`). |
+| `src/app/admin/tyres/[category]/page.jsx` | Dedicated tyre category views (`bike`, `scooty`, `car`, `truck`, `commercial`). |
 | `src/app/admin/hubs/page.jsx` | Shop Config editor (`GET`/`PATCH /api/shop/config`) & Vapi Hubs quick reference. |
 | `src/app/admin/inquiries/page.jsx` | Bag Order Inquiries (`GET /api/inquiries`, `PATCH /api/inquiries/[id]`) & Quote/Size Help demand logs. |
 | `src/app/admin/new/page.jsx` | Add new tyre listing route scaffold. |

@@ -2,6 +2,8 @@
 
 import {
   Bike,
+  Bus,
+  Car,
   ChevronsLeft,
   ChevronsRight,
   CircleDot,
@@ -29,9 +31,19 @@ const NAV_ITEMS = [
     icon: CircleDot,
   },
   {
-    href: "/admin/tyres/other",
-    label: "Other Tyres",
+    href: "/admin/tyres/car",
+    label: "Car Tyres",
+    icon: Car,
+  },
+  {
+    href: "/admin/tyres/truck",
+    label: "Truck Tyres",
     icon: Truck,
+  },
+  {
+    href: "/admin/tyres/commercial",
+    label: "Commercial Tyres",
+    icon: Bus,
   },
   {
     href: "/admin/inquiries",

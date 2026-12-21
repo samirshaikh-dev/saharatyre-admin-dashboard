@@ -23,8 +23,7 @@ export function TyreFormModal({
   onSave,
 }) {
   const defaultVehicleType =
-    initialTyre?.vehicleType ??
-    (defaultCategory === "other" ? "car" : (defaultCategory ?? "bike"));
+    initialTyre?.vehicleType ?? defaultCategory ?? "bike";
 
   const [brand, setBrand] = useState(initialTyre?.brand ?? "");
   const [model, setModel] = useState(initialTyre?.model ?? "");

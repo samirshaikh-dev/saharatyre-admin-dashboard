@@ -102,21 +102,30 @@ export const TYRE_CATEGORIES = {
     singular: "Scooty Tyre",
     description: "Scooter & gearless two-wheeler tyre catalog",
   },
-  other: {
-    key: "other",
-    label: "Other Tyres",
-    singular: "Other Tyre",
-    description: "Car, SUV, Commercial/Truck, and Remould tyres",
+  car: {
+    key: "car",
+    label: "Car Tyres",
+    singular: "Car Tyre",
+    description: "Hatchback, sedan, and SUV tyre catalog",
+  },
+  truck: {
+    key: "truck",
+    label: "Truck Tyres",
+    singular: "Truck Tyre",
+    description: "Heavy-duty truck and highway tyre catalog",
+  },
+  commercial: {
+    key: "commercial",
+    label: "Commercial Tyres",
+    singular: "Commercial Tyre",
+    description: "Commercial, fleet, LCV, and remold tyre catalog",
   },
 };
 
-export const OTHER_SUBCATEGORY_FILTERS = [
+export const CAR_SUBCATEGORY_FILTERS = [
   { key: "all", label: "All" },
   { key: "car", label: "Car" },
   { key: "suv", label: "SUV" },
-  { key: "truck", label: "Truck" },
-  { key: "commercial", label: "Commercial" },
-  { key: "remold", label: "Remold" },
 ];
 
 export const SAHARA_HUBS = [

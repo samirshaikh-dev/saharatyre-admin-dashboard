@@ -52,7 +52,10 @@ export function buildOptimizedImageUrl(
  * if it does not already contain transformations. Non-Cloudinary URLs are
  * returned unchanged.
  */
-export function optimizeCloudinaryUrl(url, transform = "f_auto,q_auto,w_800,c_limit") {
+export function optimizeCloudinaryUrl(
+  url,
+  transform = "f_auto,q_auto,w_800,c_limit",
+) {
   if (!url || typeof url !== "string") return url;
   const marker = "/image/upload/";
   if (!url.includes("res.cloudinary.com") || !url.includes(marker)) {

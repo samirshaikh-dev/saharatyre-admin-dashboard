@@ -6,19 +6,17 @@ import { DeleteTyreModal } from "@/components/tyres/delete-tyre-modal";
 import { TyreFormModal } from "@/components/tyres/tyre-form-modal";
 import { TyreStatusBadge } from "@/components/tyres/tyre-status-badge";
 import {
+  CAR_SUBCATEGORY_FILTERS,
   getTyreDisplayName,
-  OTHER_SUBCATEGORY_FILTERS,
   TYRE_CATEGORIES,
 } from "@/lib/constants/tyres";
 import { cn, formatInr } from "@/lib/utils/format";
 
 function getVehicleTypesParam(category, subFilter) {
-  if (category === "bike") return "bike";
-  if (category === "scooty") return "scooty";
-  if (subFilter === "all" || subFilter === "remold") {
-    return "car,suv,truck,commercial";
+  if (category === "car") {
+    return subFilter === "all" ? "car,suv" : subFilter;
   }
-  return subFilter;
+  return category;
 }
 
 export function TyreCategoryView({ category }) {
@@ -47,9 +45,6 @@ export function TyreCategoryView({ category }) {
         vehicleType: getVehicleTypesParam(categoryMeta.key, subFilter),
         limit: "100",
       });
-      if (categoryMeta.key === "other" && subFilter === "remold") {
-        params.set("condition", "remold");
-      }
       if (searchQuery.trim()) {
         params.set("q", searchQuery.trim());
       }
@@ -82,8 +77,8 @@ export function TyreCategoryView({ category }) {
 
   const handleSaveTyre = (savedTyre) => {
     const belongsHere =
-      categoryMeta.key === "other"
-        ? !["bike", "scooty"].includes(savedTyre.vehicleType)
+      categoryMeta.key === "car"
+        ? ["car", "suv"].includes(savedTyre.vehicleType)
         : savedTyre.vehicleType === categoryMeta.key;
 
     setTyres((prev) => {
@@ -222,14 +217,14 @@ export function TyreCategoryView({ category }) {
         </div>
       </header>
 
-      {/* Lightweight filter pill bar for Other Tyres only */}
-      {categoryMeta.key === "other" && (
+      {/* Lightweight filter pill bar for Car & SUV */}
+      {categoryMeta.key === "car" && (
         <div
           role="tablist"
-          aria-label="Filter other tyres by vehicle type"
+          aria-label="Filter car tyres by vehicle type"
           className="mt-5 flex flex-wrap items-center gap-2"
         >
-          {OTHER_SUBCATEGORY_FILTERS.map((filter) => {
+          {CAR_SUBCATEGORY_FILTERS.map((filter) => {
             const isSelected = subFilter === filter.key;
             return (
               <button
