@@ -107,6 +107,7 @@ export function TyreCategoryView({ category }) {
     if (!keepOpen) {
       setModalState({ open: false, mode: "create", tyre: null });
     }
+    window.dispatchEvent(new CustomEvent("saharatyre:counts-updated"));
   };
 
   const handleToggleStock = async (tyre) => {
@@ -154,6 +155,7 @@ export function TyreCategoryView({ category }) {
       if (removed) {
         setLiveNotice(`Deleted ${getTyreDisplayName(removed)}.`);
       }
+      window.dispatchEvent(new CustomEvent("saharatyre:counts-updated"));
     } catch {
       setError("Network error while deleting tyre.");
     } finally {

@@ -129,6 +129,7 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
 | `src/app/admin/inquiries/page.jsx` | Bag Order Inquiries (`GET /api/inquiries`, `PATCH /api/inquiries/[id]`) & Quote/Size Help demand logs. |
 | `src/app/admin/new/page.jsx` | Add new tyre listing route scaffold. |
 | `src/app/admin/[id]/page.jsx` | Edit existing tyre listing route scaffold. |
+| `src/app/api/admin/summary/route.js` | `GET /api/admin/summary` (admin) — live category tyre counts, unread inquiries badge, IST shop status, and admin identity. |
 | `src/app/api/auth/login/route.js` | `POST /api/auth/login` â€” verifies env admin credentials and sets signed `HttpOnly` cookie. |
 | `src/app/api/auth/logout/route.js` | `POST /api/auth/logout` â€” clears admin session cookie. |
 | `src/app/api/tyres/route.js` | `GET /api/tyres` (public Expo catalog feed with filtering, pagination, ETag) & `POST /api/tyres` (admin create). |

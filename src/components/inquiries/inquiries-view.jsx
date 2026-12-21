@@ -65,6 +65,7 @@ export function InquiriesView() {
             : item,
         ),
       );
+      window.dispatchEvent(new CustomEvent("saharatyre:counts-updated"));
     } catch {
       setError("Network error while updating status.");
     } finally {
