@@ -380,9 +380,7 @@ export function TyreFormModal({
       ? [...new Set([...fitmentTags, fitmentInput.trim()])]
       : fitmentTags;
 
-    const specsPayload = warranty.trim()
-      ? { warranty: warranty.trim() }
-      : null;
+    const specsPayload = warranty.trim() ? { warranty: warranty.trim() } : null;
 
     const payload = {
       ...(mode === "create" ? { id: trimmedId } : {}),

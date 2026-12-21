@@ -444,8 +444,6 @@ export function TyreCategoryView({ category }) {
           existingModels={[
             ...new Set(tyres.map((t) => t.model).filter(Boolean)),
           ]}
-          existingBrands={[...new Set(tyres.map((t) => t.brand).filter(Boolean))]}
-          existingModels={[...new Set(tyres.map((t) => t.model).filter(Boolean))]}
           onClose={() =>
             setModalState({ open: false, mode: "create", tyre: null })
           }

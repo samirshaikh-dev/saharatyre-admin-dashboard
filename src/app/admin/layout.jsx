@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
 import { getAdminSession } from "@/lib/auth/session";
@@ -15,6 +16,7 @@ function SidebarFallback() {
 }
 
 async function AdminAuthGuard({ children }) {
+  await connection();
   const session = await getAdminSession();
   if (!session) {
     redirect("/login");
