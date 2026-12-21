@@ -1,16 +1,25 @@
 import { v2 as cloudinary } from "cloudinary";
+import { getEnv } from "@/lib/env";
 
 let isConfigured = false;
 
 export function getCloudinary() {
   if (!isConfigured) {
-    if (!process.env.CLOUDINARY_URL) {
+    const cloudinaryUrl = getEnv("CLOUDINARY_URL");
+    if (!cloudinaryUrl) {
       throw new Error(
         "CLOUDINARY_URL environment variable is not configured on the server.",
       );
     }
 
-    // Cloudinary v2 SDK automatically parses CLOUDINARY_URL from process.env
+    // Ensure process.env.CLOUDINARY_URL has no surrounding quotes before
+    // Cloudinary v2 SDK parses it.
+    if (process.env.CLOUDINARY_URL !== cloudinaryUrl) {
+      process.env.CLOUDINARY_URL = cloudinaryUrl;
+    }
+
+    // Reset and parse CLOUDINARY_URL from process.env, then enforce HTTPS URLs
+    cloudinary.config(true);
     cloudinary.config({ secure: true });
     isConfigured = true;
   }

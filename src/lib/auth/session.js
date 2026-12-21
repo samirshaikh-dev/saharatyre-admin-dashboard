@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { jsonError } from "@/lib/api/response";
+import { getEnv } from "@/lib/env";
 
 /**
  * Server-only admin session utilities.
@@ -21,7 +22,7 @@ function safeEqual(a, b) {
 }
 
 function getSessionSecret() {
-  const secret = process.env.ADMIN_SESSION_SECRET;
+  const secret = getEnv("ADMIN_SESSION_SECRET");
   if (!secret || secret.length < 16) {
     throw new Error(
       "ADMIN_SESSION_SECRET environment variable must be configured (min 16 chars).",
@@ -31,8 +32,8 @@ function getSessionSecret() {
 }
 
 export function verifyAdminCredentials(email, password) {
-  const expectedEmail = process.env.ADMIN_EMAIL;
-  const expectedPassword = process.env.ADMIN_PASSWORD;
+  const expectedEmail = getEnv("ADMIN_EMAIL");
+  const expectedPassword = getEnv("ADMIN_PASSWORD");
 
   if (!expectedEmail || !expectedPassword) {
     throw new Error(
@@ -105,7 +106,7 @@ export function buildSessionCookieOptions(maxAge = SESSION_MAX_AGE_SECONDS) {
     name: SESSION_COOKIE_NAME,
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: getEnv("NODE_ENV") === "production",
     path: "/",
     maxAge,
   };

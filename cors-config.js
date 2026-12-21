@@ -1,4 +1,4 @@
-﻿/**
+/**
  * CORS configuration for SaharaTyre public API routes.
  *
  * The public JSON API is consumed by the SaharaTyre Expo mobile app and,
@@ -14,6 +14,8 @@
  * Configure trusted browser origins via CORS_ALLOWED_ORIGINS (comma-separated),
  * e.g. CORS_ALLOWED_ORIGINS="https://admin.saharatyre.example,https://saharatyre.example"
  */
+
+import { getEnv, normalizeEnvValue } from "./src/lib/env.js";
 
 const DEFAULT_ALLOWED_ORIGINS = [
   "http://localhost:3000",
@@ -33,10 +35,11 @@ const EXPOSED_HEADERS = ["ETag", "Retry-After"];
 const MAX_AGE_SECONDS = 600;
 
 function parseAllowedOrigins(raw) {
-  if (!raw || typeof raw !== "string") return [];
-  return raw
+  const normalizedRaw = normalizeEnvValue(raw);
+  if (!normalizedRaw) return [];
+  return normalizedRaw
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => normalizeEnvValue(origin))
     .filter(Boolean);
 }
 
@@ -52,7 +55,7 @@ function normalizeOrigin(origin) {
 }
 
 export function getAllowedOrigins() {
-  const configured = parseAllowedOrigins(process.env.CORS_ALLOWED_ORIGINS);
+  const configured = parseAllowedOrigins(getEnv("CORS_ALLOWED_ORIGINS"));
   const origins = configured.length > 0 ? configured : DEFAULT_ALLOWED_ORIGINS;
   return [...new Set(origins.map(normalizeOrigin).filter(Boolean))];
 }

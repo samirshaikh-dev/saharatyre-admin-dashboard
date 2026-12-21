@@ -5,6 +5,7 @@ import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_SIZE_BYTES,
 } from "@/lib/constants/tyres";
+import { getEnv } from "@/lib/env";
 
 /**
  * Inspects file magic bytes to verify the actual image format rather than
@@ -77,7 +78,7 @@ export async function POST(request) {
 
   try {
     const cloudinary = getCloudinary();
-    const folder = process.env.CLOUDINARY_UPLOAD_FOLDER || "saharatyre/tyres";
+    const folder = getEnv("CLOUDINARY_UPLOAD_FOLDER", "saharatyre/tyres");
 
     const uploadResult = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
