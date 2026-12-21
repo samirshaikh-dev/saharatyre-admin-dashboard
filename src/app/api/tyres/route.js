@@ -11,6 +11,7 @@ import {
   zodErrorResponse,
 } from "@/lib/api/response";
 import { requireAdminSession } from "@/lib/auth/session";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary/client";
 import { generateTyreSlug } from "@/lib/constants/tyres";
 import { createTyreSchema, listTyresQuerySchema } from "@/validations/tyre";
 
@@ -256,7 +257,7 @@ export async function POST(request) {
         mrp: input.mrp,
         offerText: input.offerText,
         inStock: input.inStock,
-        imageUrl: input.imageUrl,
+        imageUrl: optimizeCloudinaryUrl(input.imageUrl),
         popularFitment: input.popularFitment,
         fittingFee: input.fittingFee,
         specs: input.specs,

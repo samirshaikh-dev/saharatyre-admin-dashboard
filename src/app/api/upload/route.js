@@ -1,6 +1,6 @@
 import { jsonCreated, jsonError } from "@/lib/api/response";
 import { requireAdminSession } from "@/lib/auth/session";
-import { getCloudinary } from "@/lib/cloudinary/client";
+import { buildOptimizedImageUrl, getCloudinary } from "@/lib/cloudinary/client";
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_SIZE_BYTES,
@@ -85,7 +85,11 @@ export async function POST(request) {
           folder,
           resource_type: "image",
           allowed_formats: ["jpg", "jpeg", "png", "webp"],
-          transformation: [{ quality: "auto", fetch_format: "webp" }],
+          // Incoming optimization: cap dimensions at 1200px, auto-quality WebP
+          transformation: [
+            { width: 1200, height: 1200, crop: "limit" },
+            { quality: "auto:good", fetch_format: "webp" },
+          ],
         },
         (error, result) => {
           if (error) reject(error);
@@ -95,8 +99,22 @@ export async function POST(request) {
       stream.end(buffer);
     });
 
+    // Auto-optimized delivery URLs (f_auto, q_auto) for Expo app & admin UI
+    const imageUrl = buildOptimizedImageUrl(uploadResult.public_id, {
+      width: 800,
+      crop: "limit",
+    });
+    const thumbnailUrl = buildOptimizedImageUrl(uploadResult.public_id, {
+      width: 216,
+      height: 216,
+      crop: "fill",
+      gravity: "auto",
+    });
+
     return jsonCreated({
-      imageUrl: uploadResult.secure_url,
+      imageUrl,
+      thumbnailUrl,
+      originalUrl: uploadResult.secure_url,
       publicId: uploadResult.public_id,
       width: uploadResult.width,
       height: uploadResult.height,

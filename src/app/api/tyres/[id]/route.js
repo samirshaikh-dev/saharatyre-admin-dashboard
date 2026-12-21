@@ -4,6 +4,7 @@ import { tyres } from "@/db/schema";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 import { jsonError, jsonOk, zodErrorResponse } from "@/lib/api/response";
 import { requireAdminSession } from "@/lib/auth/session";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary/client";
 import { tyreIdSchema, updateTyreSchema } from "@/validations/tyre";
 
 function serializeTyre(row) {
@@ -98,12 +99,16 @@ export async function PATCH(request, { params }) {
 
   try {
     const db = getDb();
+    const updateValues = {
+      ...parsed.data,
+      ...(parsed.data.imageUrl !== undefined
+        ? { imageUrl: optimizeCloudinaryUrl(parsed.data.imageUrl) }
+        : {}),
+      updatedAt: new Date(),
+    };
     const [updated] = await db
       .update(tyres)
-      .set({
-        ...parsed.data,
-        updatedAt: new Date(),
-      })
+      .set(updateValues)
       .where(eq(tyres.id, parsedId.data))
       .returning();
 

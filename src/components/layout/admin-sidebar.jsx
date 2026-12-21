@@ -129,24 +129,6 @@ export function AdminSidebar() {
     </div>
   );
 
-  const renderSignOut = (isCollapsed = false) => (
-    <div className="border-t border-border p-3">
-      <button
-        type="button"
-        onClick={handleLogout}
-        disabled={signingOut}
-        title={isCollapsed ? "Sign Out" : undefined}
-        className={cn(
-          "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface hover:text-text disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-          isCollapsed && "justify-center px-2",
-        )}
-      >
-        <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
-        {!isCollapsed && <span>{signingOut ? "Signing out..." : "Sign Out"}</span>}
-      </button>
-    </div>
-  );
-
   return (
     <>
       {/* Mobile top bar */}
