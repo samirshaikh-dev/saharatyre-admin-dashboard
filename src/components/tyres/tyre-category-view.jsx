@@ -75,7 +75,8 @@ export function TyreCategoryView({ category }) {
     return () => clearTimeout(timer);
   }, [fetchTyres, searchQuery]);
 
-  const handleSaveTyre = (savedTyre) => {
+  const handleSaveTyre = (savedTyre, options = {}) => {
+    const { keepOpen = false } = options;
     const belongsHere =
       categoryMeta.key === "car"
         ? ["car", "suv"].includes(savedTyre.vehicleType)
@@ -99,9 +100,13 @@ export function TyreCategoryView({ category }) {
     setLiveNotice(
       modalState.mode === "edit"
         ? `Updated ${displayName}.`
-        : `Created ${displayName}.`,
+        : keepOpen
+          ? `Created ${displayName}. Ready to add another.`
+          : `Created ${displayName}.`,
     );
-    setModalState({ open: false, mode: "create", tyre: null });
+    if (!keepOpen) {
+      setModalState({ open: false, mode: "create", tyre: null });
+    }
   };
 
   const handleToggleStock = async (tyre) => {
@@ -433,6 +438,14 @@ export function TyreCategoryView({ category }) {
           mode={modalState.mode}
           defaultCategory={categoryMeta.key}
           initialTyre={modalState.tyre}
+          existingBrands={[
+            ...new Set(tyres.map((t) => t.brand).filter(Boolean)),
+          ]}
+          existingModels={[
+            ...new Set(tyres.map((t) => t.model).filter(Boolean)),
+          ]}
+          existingBrands={[...new Set(tyres.map((t) => t.brand).filter(Boolean))]}
+          existingModels={[...new Set(tyres.map((t) => t.model).filter(Boolean))]}
           onClose={() =>
             setModalState({ open: false, mode: "create", tyre: null })
           }
