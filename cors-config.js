@@ -1,31 +1,23 @@
 /**
  * CORS configuration for SaharaTyre public API routes.
  *
- * The public JSON API is consumed by the SaharaTyre Expo mobile app and,
- * when explicitly allowlisted, by trusted browser origins. Native mobile
- * clients are not subject to browser CORS, but browser callers are.
+ * The public JSON API is consumed by the SaharaTyre Expo mobile app and
+ * Expo Web / browser clients. These endpoints are public and unauthenticated
+ * (no cookies/credentials), while admin-only routes remain same-origin only.
  *
  * Security rules (see .agents/skills/api-security/SKILL.md):
- * - Explicit origin allowlist only. Never reflect an arbitrary Origin.
- * - Never use "*" when credentials are enabled.
- * - Echo Access-Control-Allow-Origin only for allowlisted origins.
+ * - Never use "*" when credentials are enabled (`allowCredentials: true`).
+ * - Never reflect an arbitrary Origin header.
  * - Handle preflight (OPTIONS) with an explicit method/header allowlist.
  *
- * Configure trusted browser origins via CORS_ALLOWED_ORIGINS (comma-separated),
- * e.g. CORS_ALLOWED_ORIGINS="https://admin.saharatyre.example,https://saharatyre.example"
+ * By default (when CORS_ALLOWED_ORIGINS is unset or "*"), public non-credentialed
+ * routes allow all origins via `Access-Control-Allow-Origin: *`.
+ * To restrict browser access to specific origins, set CORS_ALLOWED_ORIGINS to a
+ * comma-separated list, e.g. CORS_ALLOWED_ORIGINS="https://app.saharatyre.in,http://localhost:8081"
  */
 
 import { CONFIG } from "./src/config/config.js";
 import { normalizeEnvValue } from "./src/lib/env.js";
-
-const DEFAULT_ALLOWED_ORIGINS = [
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-  "http://localhost:8081",
-  "http://127.0.0.1:8081",
-  "http://localhost:19006",
-  "http://127.0.0.1:19006",
-];
 
 const ALLOWED_METHODS = ["GET", "POST", "PATCH", "DELETE", "OPTIONS"];
 const ALLOWED_HEADERS = [
@@ -50,6 +42,7 @@ function parseAllowedOrigins(raw) {
 
 function normalizeOrigin(origin) {
   if (!origin || typeof origin !== "string") return null;
+  if (origin === "*") return "*";
   try {
     const url = new URL(origin);
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
@@ -61,25 +54,29 @@ function normalizeOrigin(origin) {
 
 export function getAllowedOrigins() {
   const configured = parseAllowedOrigins(CONFIG.CORS_ALLOWED_ORIGINS);
-  const origins = configured.length > 0 ? configured : DEFAULT_ALLOWED_ORIGINS;
-  return [...new Set(origins.map(normalizeOrigin).filter(Boolean))];
+  if (configured.length === 0) return ["*"];
+  const normalized = configured.map(normalizeOrigin).filter(Boolean);
+  if (normalized.includes("*")) return ["*"];
+  return [...new Set(normalized)];
 }
 
 export function isOriginAllowed(origin) {
+  const allowed = getAllowedOrigins();
+  if (allowed.includes("*")) return true;
   const normalized = normalizeOrigin(origin);
-  if (!normalized) return false;
-  return getAllowedOrigins().includes(normalized);
+  if (!normalized || normalized === "*") return false;
+  return allowed.includes(normalized);
 }
 
 /**
- * Build CORS headers for a request. Returns an empty object when the request
- * has no Origin header (non-browser / same-origin server call) or when the
- * Origin is not allowlisted. Never reflects a disallowed Origin.
+ * Build CORS headers for a public API request.
+ * - When wildcard ("*") is active and credentials are disabled (default for
+ *   public routes), returns `Access-Control-Allow-Origin: *`.
+ * - When explicit origins are configured, echoes only allowlisted origins
+ *   and never reflects disallowed origins.
+ * - Never sends "*" when `allowCredentials` is true.
  */
 export function getCorsHeaders(request, options = {}) {
-  const origin = request?.headers?.get?.("origin");
-  if (!origin || !isOriginAllowed(origin)) return {};
-
   const {
     allowCredentials = false,
     methods = ALLOWED_METHODS,
@@ -88,17 +85,39 @@ export function getCorsHeaders(request, options = {}) {
     maxAge = MAX_AGE_SECONDS,
   } = options;
 
+  const allowed = getAllowedOrigins();
+  const isWildcard = allowed.includes("*");
+  const origin = request?.headers?.get?.("origin");
+
+  let allowOriginValue = null;
+  let varyOrigin = false;
+
+  if (isWildcard && !allowCredentials) {
+    allowOriginValue = "*";
+  } else if (!isWildcard && origin && isOriginAllowed(origin)) {
+    const normalized = normalizeOrigin(origin);
+    if (normalized && normalized !== "*") {
+      allowOriginValue = normalized;
+      varyOrigin = true;
+    }
+  }
+
+  if (!allowOriginValue) return {};
+
   const corsHeaders = {
-    "Access-Control-Allow-Origin": normalizeOrigin(origin),
+    "Access-Control-Allow-Origin": allowOriginValue,
     "Access-Control-Allow-Methods": methods.join(", "),
     "Access-Control-Allow-Headers": headers.join(", "),
     "Access-Control-Expose-Headers": exposedHeaders.join(", "),
     "Access-Control-Max-Age": String(maxAge),
-    Vary: "Origin",
   };
 
+  if (varyOrigin) {
+    corsHeaders.Vary = "Origin";
+  }
+
   // Credentials require an explicit allowlisted origin (never "*").
-  if (allowCredentials) {
+  if (allowCredentials && allowOriginValue !== "*") {
     corsHeaders["Access-Control-Allow-Credentials"] = "true";
   }
 
@@ -119,9 +138,6 @@ function appendVaryOrigin(headers) {
 
 /**
  * Apply CORS headers to an existing Response (mutates a copy via Headers).
- * Always appends `Vary: Origin` so shared caches (e.g. Vercel CDN) do not
- * serve a CORS-less response cached for a non-browser client to an allowlisted
- * browser origin.
  */
 export function withCors(response, request, options = {}) {
   const corsHeaders = getCorsHeaders(request, options);
@@ -134,7 +150,10 @@ export function withCors(response, request, options = {}) {
       headers.set(key, value);
     }
   }
-  appendVaryOrigin(headers);
+
+  if (!getAllowedOrigins().includes("*")) {
+    appendVaryOrigin(headers);
+  }
 
   return new Response(response.body, {
     status: response.status,
@@ -144,18 +163,18 @@ export function withCors(response, request, options = {}) {
 }
 
 /**
- * Handle a CORS preflight request. Returns 204 for allowlisted origins and
- * 403 for disallowed/missing origins. Use as an OPTIONS export in route handlers.
+ * Handle a CORS preflight request. Returns 204 when allowed and 403 when
+ * explicitly disallowed by a configured origin allowlist.
  */
 export function handleCorsPreflight(request, options = {}) {
-  const origin = request?.headers?.get?.("origin");
-  if (!origin || !isOriginAllowed(origin)) {
+  const corsHeaders = getCorsHeaders(request, options);
+  if (Object.keys(corsHeaders).length === 0) {
     return new Response(null, { status: 403, headers: { Vary: "Origin" } });
   }
 
   return new Response(null, {
     status: 204,
-    headers: getCorsHeaders(request, options),
+    headers: corsHeaders,
   });
 }
 

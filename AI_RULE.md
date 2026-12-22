@@ -157,7 +157,7 @@ The application serves two focused purposes for **SaharaTyre (Vapi)**:
 | `src/lib/api/response.js` | Consistent JSON response envelopes (`jsonOk`, `jsonCreated`, `jsonError`, `zodErrorResponse`, `computeEtag`). |
 | `src/lib/api/rate-limit.js` | Sliding-window IP rate limiter for public and auth endpoints. |
 | `src/lib/api/cors.js` | Re-export barrel for `cors-config.js` (`withCors`, `handleCorsPreflight`) used by all public API routes. |
-| `cors-config.js` | Explicit-origin CORS allowlist and helpers (getCorsHeaders, withCors, handleCorsPreflight) for public API routes. Configure trusted browser origins via CORS_ALLOWED_ORIGINS. |
+| `cors-config.js` | Public API CORS helpers (`getCorsHeaders`, `withCors`, `handleCorsPreflight`). Allows `*` for public non-credentialed routes by default, or restricts to an explicit allowlist when `CORS_ALLOWED_ORIGINS` is configured. |
 | `src/lib/shop/config.js` | Default `ShopConfig`, DB loader, serializer, and IST `computeShopOpenStatus()`. |
 | `src/lib/inquiries/totals.js` | Authoritative server-side bag total calculation, `inquiryCode` generator, and WhatsApp message formatter. |
 | `src/lib/search/voice-normalize.js` | Gujarati/Hindi/English spoken tyre-size and vehicle-type query normalizer. |
